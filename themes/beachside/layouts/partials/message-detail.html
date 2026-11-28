@@ -32,7 +32,10 @@
     </div>
   </div>
   <div class="home-container message-reading home-section-space">
-    <div class="message-reading-copy">{{ if $page.Content }}{{ $page.Content }}{{ else }}{{ with $page.Description }}<p>{{ . }}</p>{{ end }}{{ end }}</div>
+    <div class="message-reading-copy">
+      {{ if $page.Content }}{{ $page.Content }}{{ else }}{{ with $page.Description }}<p>{{ . }}</p>{{ end }}{{ end }}
+      {{ partial "message-transcript.html" $page }}
+    </div>
     <aside class="ministry-schedule">
       <h2 class="home-kicker">Watch in person</h2>
       <p class="message-visit-times">{{ hugo.Data.home.hero.schedule }}</p>

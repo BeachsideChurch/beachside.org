@@ -16,5 +16,6 @@ image: "/images/messages/"
 video_url: ""
 audio_url: ""
 guide_url: ""
+transcript: ""
 draft: true
 ---

@@ -79,6 +79,74 @@ function excerptNode(excerpt) {
   return paragraph;
 }
 
+function queryExcerptNode(result, query) {
+  // Pagefind's weighted excerpt can favor repeated common words over a phrase.
+  // Choose a passage from its indexed text; leave result ranking unchanged.
+  const tokenize = text => Array.from(text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu), match => ({
+    value: match[0].toLocaleLowerCase('en-US').replaceAll('’', "'"),
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+  const terms = tokenize(query).map(word => word.value);
+  const content = result.content || '';
+  if (terms.length < 2 || !content) return excerptNode(result.excerpt || '');
+  const words = tokenize(content);
+  const wanted = new Set(terms);
+  const hits = [];
+  const frequencies = new Map();
+  let phrase = -1;
+  for (let i = 0; i < words.length; i++) {
+    const value = words[i].value;
+    if (wanted.has(value)) {
+      hits.push(i);
+      frequencies.set(value, (frequencies.get(value) || 0) + 1);
+      if (phrase === -1 && terms.every((term, offset) => words[i + offset]?.value === term)) phrase = i;
+    }
+  }
+  if (!hits.length) return excerptNode(result.excerpt || '');
+  const length = Math.max(40, terms.length + 16);
+  const clamp = start => Math.max(0, Math.min(start, words.length - length));
+  let start = 0;
+  if (phrase !== -1) {
+    start = clamp(phrase - 10);
+  } else {
+    // Distinct-word coverage wins; rarity breaks ties so repeated "your" or
+    // "with" cannot crowd out the more informative words in a query.
+    let bestCoverage = 0;
+    let bestRarity = -1;
+    const candidates = new Set(hits.flatMap(hit => [clamp(hit - 10), clamp(hit - length + 10)]));
+    for (const candidate of candidates) {
+      const covered = new Set(words.slice(candidate, candidate + length)
+        .map(word => word.value).filter(value => wanted.has(value)));
+      const rarity = Array.from(covered).reduce((score, value) => score + 1 / frequencies.get(value), 0);
+      if (covered.size > bestCoverage || (covered.size === bestCoverage && rarity > bestRarity)) {
+        bestCoverage = covered.size;
+        bestRarity = rarity;
+        start = candidate;
+      }
+    }
+    // Preserve Pagefind's stemming-aware excerpt if only one exact query word
+    // occurs in the indexed text.
+    if (bestCoverage < 2) return excerptNode(result.excerpt || '');
+  }
+  const end = Math.min(start + length, words.length);
+  const paragraph = document.createElement('p');
+  if (start > 0) paragraph.append('… ');
+  let cursor = words[start].start;
+  for (let i = start; i < end; i++) {
+    const word = words[i];
+    paragraph.append(content.slice(cursor, word.start));
+    if (wanted.has(word.value)) {
+      const mark = document.createElement('mark');
+      mark.textContent = content.slice(word.start, word.end);
+      paragraph.append(mark);
+    } else paragraph.append(content.slice(word.start, word.end));
+    cursor = word.end;
+  }
+  if (end < words.length) paragraph.append(' …');
+  return paragraph;
+}
+
 async function loadMore(id) {
   more.disabled = true;
   try {
@@ -103,7 +171,7 @@ async function loadMore(id) {
         });
         item.append(date);
       }
-      item.append(excerptNode(result.excerpt || ''));
+      item.append(queryExcerptNode(result, input.value.trim()));
       results.append(item);
     }
     shown += batch.length;

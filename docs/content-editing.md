@@ -23,6 +23,57 @@ Keep existing filenames and folder names when changing titles. The CMS fixes
 the paths of regular pages and ministry pages. Individual message URLs use
 the title by default, as described below.
 
+## Message transcripts
+
+Use a UTF-8 **WebVTT (`.vtt`)** caption file (recommended), or a **SubRip
+(`.srt`)** file. These are timed captions, not a Word document, PDF, or plain
+text export. Review automatic captions before publishing.
+
+1. Put the file in `static/transcripts/messages/`. Use a unique descriptive
+   filename, such as `2026-11-22-saturated-part-2.vtt`.
+2. In the corresponding message's Markdown front matter, add:
+
+   ```yaml
+   transcript: "/transcripts/messages/2026-11-22-saturated-part-2.vtt"
+   ```
+
+   The public path omits `static`. Each message references its own transcript;
+   a series transcript is not inherited by other parts. For a series whose
+   first message lives in `_index.md`, put the field there.
+3. Alternatively, upload/select the file in **Transcript (VTT or SRT)** in
+   **Messages by Series** or **Series (Part 1)** in `/admin/`.
+4. Preview the message. A keyboard-accessible **Transcript** button below its
+   description/notes expands the captions and a download link. No JavaScript
+   is required. Timestamps are displayed; they do not seek the video.
+
+Leave `transcript` empty or omit it for messages without captions. Missing,
+empty, unsupported, or unparseable files also hide the entire transcript
+control and produce a build warning when a path was supplied. Only local
+files under `/transcripts/messages/` are supported; no remote fetch is needed.
+
+A minimal `.vtt` file looks like:
+
+```text
+WEBVTT
+
+00:00:01.000 --> 00:00:05.000
+Welcome to Beachside Church.
+
+00:00:05.000 --> 00:00:09.000
+Today we are talking about hope.
+```
+
+Keep blank lines between cues. SRT uses numbered cues and comma milliseconds
+(for example `00:00:01,000 --> 00:00:05,000`). Caption formatting tags are
+removed; text is safely escaped in the page. Transcripts are included in site
+search at a lower weight than regular content; timestamps and download labels
+are excluded. Rebuild with `python scripts/build.py --gc --minify` to refresh
+the search index. The Drive sync currently imports Markdown and artwork;
+upload transcript files through the CMS or add them to the repository.
+
+Run `python scripts/test_transcripts.py` to check rendering and optional-file
+behavior without fetching external services.
+
 ## Message URLs
 
 For individual messages, omit `slug` or leave `slug: ""` to use these defaults:

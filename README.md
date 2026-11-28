@@ -418,6 +418,16 @@ Do not edit a generated file in `public/messages/`; Hugo will overwrite it on
 the next build. Always edit the corresponding source file in
 `content/messages/`.
 
+## Add a message transcript
+
+Use a UTF-8 `.vtt` (recommended) or `.srt` caption file in
+`static/transcripts/messages/`, then set the message's optional `transcript`
+field to `/transcripts/messages/your-file.vtt`. The CMS also has a
+**Transcript (VTT or SRT)** upload field. A collapsible Transcript button and
+searchable caption text appear only when the file contains usable cues.
+Messages without transcripts show no transcript button.
+See [transcript instructions and an example](docs/content-editing.md#message-transcripts).
+
 ## Add an independent landing page
 
 **Landing Pages** in `/admin/` manages standalone pages stored in

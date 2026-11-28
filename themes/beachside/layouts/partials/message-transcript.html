@@ -1,0 +1,49 @@
+{{- /* Local caption files only: no network requests during builds. */ -}}
+{{- $paragraphs := slice -}}
+{{- $url := .Params.transcript | default "" -}}
+{{- if $url -}}
+  {{- $clean := path.Clean $url -}}
+  {{- $extension := lower (path.Ext $clean) -}}
+  {{- if and (eq $clean $url) (strings.HasPrefix $clean "/transcripts/messages/") (in (slice ".vtt" ".srt") $extension) -}}
+    {{- $file := printf "static%s" $clean -}}
+    {{- if os.FileExists $file -}}
+      {{- $raw := os.ReadFile $file | replaceRE "\r\n?" "\n" | strings.TrimPrefix "\uFEFF" -}}
+      {{- range split (replaceRE `\n[\t ]*\n` "\n\n" $raw) "\n\n" -}}
+        {{- $lines := split . "\n" -}}
+        {{- $seen := false -}}
+        {{- $time := "" -}}
+        {{- $text := slice -}}
+        {{- $metadata := findRE `^(NOTE($|[\t \n])|STYLE($|[\t \n])|REGION($|[\t \n]))` . -}}
+        {{- if not $metadata -}}
+          {{- range $lines -}}
+            {{- if $seen -}}
+              {{- $text = $text | append . -}}
+            {{- else if findRE `^\s*((\d{2,}:)?\d{2}:\d{2}[.,]\d{3})\s+-->\s+((\d{2,}:)?\d{2}:\d{2}[.,]\d{3})` . -}}
+              {{- $seen = true -}}
+              {{- $time = index (split (strings.TrimSpace .) " ") 0 -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $plain := delimit $text " " | replaceRE `<[^>]*>` "" | htmlUnescape | strings.TrimSpace -}}
+        {{- if and $seen $plain -}}
+          {{- $paragraphs = $paragraphs | append (dict "time" $time "text" $plain) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $paragraphs -}}
+    {{- warnf "No usable local VTT/SRT transcript for %s; transcript control hidden." .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- with $paragraphs }}
+<details class="message-transcript">
+  <summary class="home-button home-button-dark" data-pagefind-ignore>Transcript</summary>
+  <div class="message-transcript-body" data-pagefind-weight="0.2" tabindex="0" role="region" aria-label="Message transcript">
+    <h2>Message transcript</h2>
+    <p data-pagefind-ignore><a href="{{ $url | relURL }}" download>Download transcript</a></p>
+    {{- range . }}
+    <p><span class="message-transcript-time" data-pagefind-ignore>{{ .time }}</span> {{ .text }}</p>
+    {{- end }}
+  </div>
+</details>
+{{- end -}}

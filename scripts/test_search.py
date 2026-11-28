@@ -32,7 +32,8 @@ class SearchBuildTests(unittest.TestCase):
             'layouts/partials/footer.html': '<footer>Footeruniqueterm</footer>',
             'content/search/_index.md': (ROOT / 'content/search/_index.md').read_text(encoding='utf-8'),
             'content/visible.md': '---\ntitle: Visible Page\n---\nBodyonlyuniqueterm lives here.',
-            'content/messages/example.md': '---\ntitle: Message Title\npart_number: 7\nseries: Finding Hope\ndate: 2026-10-18\n---\nMessageuniqueterm',
+            'content/messages/example.md': '---\ntitle: Message Title\npart_number: 7\nseries: Finding Hope\ndate: 2026-10-18\ntranscript: /transcripts/messages/example.vtt\n---\nMessageuniqueterm',
+            'static/transcripts/messages/example.vtt': 'WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nTranscriptuniqueterm spoken in the message.\n',
             'content/messages/hope/_index.md': '---\ntitle: Hope Series\nlayout: series\nseries: Finding Hope\n---\n',
             'content/messages/hope/inherited.md': '---\ntitle: Inherited Series\n---\nMessage body.',
             'content/discipleship-guide/example.md': '---\ntitle: Example Guide\nseries: Finding Hope\ndate: 2026-11-15\n---\nGuide body.',
@@ -77,6 +78,13 @@ class SearchBuildTests(unittest.TestCase):
         self.assertNotIn('/search/', urls)
         self.assertNotIn('/404.html', urls)
         self.assertTrue((self.output / 'landing-pages/unlisted/index.html').exists())
+
+    def test_collapsed_transcript_text_is_indexed_without_controls(self):
+        by_url = {fragment['url']: fragment for fragment in self.fragments}
+        text = by_url['/messages/part-7/']['content']
+        self.assertIn('Transcriptuniqueterm', text)
+        self.assertNotIn('00:00:01.000', text)
+        self.assertNotIn('Download transcript', text)
 
     def test_result_type_and_series_metadata(self):
         by_url = {fragment['url']: fragment['meta'] for fragment in self.fragments}

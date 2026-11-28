@@ -12,5 +12,6 @@ image: /images/messages/saturated.jpg
 guide_url: /discipleship-guide/saturated-pt2
 video_url: https://www.youtube.com/live/F3NskHki8PA
 audio_url: ""
+transcript: /transcripts/messages/20261122-transcript.vtt
 draft: false
 ---

@@ -73,6 +73,7 @@ collections:
       - { label: "Part 1 video URL", name: "video_url", widget: "string", required: false }
       - { label: "Audio URL", name: "audio_url", widget: "string", required: false }
       - { label: "Guide URL", name: "guide_url", widget: "string", required: false }
+      - { label: "Transcript (VTT or SRT)", name: "transcript", widget: "file", required: false, media_folder: "/static/transcripts/messages", public_folder: "/transcripts/messages", hint: "Optional UTF-8 .vtt or .srt caption file. Leave empty to hide the Transcript button." }
       - { label: "Draft", name: "draft", widget: "boolean", default: true }
       - { label: "Body", name: "body", widget: "markdown", required: false }
 
@@ -105,6 +106,7 @@ collections:
       - { label: "Video URL", name: "video_url", widget: "string", required: false }
       - { label: "Audio URL", name: "audio_url", widget: "string", required: false }
       - { label: "Guide URL", name: "guide_url", widget: "string", required: false }
+      - { label: "Transcript (VTT or SRT)", name: "transcript", widget: "file", required: false, media_folder: "/static/transcripts/messages", public_folder: "/transcripts/messages", hint: "Optional UTF-8 .vtt or .srt caption file. Leave empty to hide the Transcript button." }
       - { label: "Draft", name: "draft", widget: "boolean", default: true }
       - { label: "Body", name: "body", widget: "markdown", required: false }
 

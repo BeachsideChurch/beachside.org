@@ -43,6 +43,16 @@ messages announce loading, counts, empty results, and errors. Excerpts retain
 only text and `<mark>` highlights, and result links must stay on the current origin.
 The page also offers browse links and a JavaScript-disabled explanation.
 
+Multiword result previews prefer a passage containing the complete query
+phrase, ignoring case and punctuation. When no complete phrase exists, previews
+favor passages covering more distinct query words, with rarer words breaking
+ties. This prevents repeated common words near the beginning of a long
+transcript from displacing the passage the visitor searched for. Result order
+still comes from Pagefind. Single-word, browse, and stemming-only matches keep
+Pagefind's native excerpt. Preview text is inserted as text with safe highlight
+elements. Check this behavior with `python scripts/test_search_previews.py`
+(requires Playwright and Chrome; `--browser` accepts another Chromium path).
+
 Result badges show an icon and content type: Message, Message Series,
 Discipleship Guide, Ministry, Events, Next Steps, About Beachside, Home, or Page.
 Archives use plural labels. Messages, series pages, and guides also show their
