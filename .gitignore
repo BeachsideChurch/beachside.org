@@ -8,7 +8,9 @@ __pycache__/
 
 # Generated handoff documents and temporary PDF working files
 /output/pdf/
-/tmp/pdfs/
+
+# Local temporary files
+/tmp/
 
 # Local Google integration credentials
 /google-scripts/*.pem
