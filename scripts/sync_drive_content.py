@@ -104,7 +104,7 @@ class Drive:
         return self.get(f"{API}/{item['id']}", alt="media", supportsAllDrives="true").content
 
 
-def plan_sync(drive, folder_id, root, *, now=None, all_folders=False):
+def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_folder=False):
     """Download and validate everything before allowing any repository writes."""
     plan = {}
     series_dirs = {}
@@ -144,37 +144,52 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False):
         items = sorted(drive.children(current), key=lambda item: (item["name"], item["id"]))
         watches = [i for i in items if i["name"].startswith("Watch - ") and i["name"].endswith(".md")]
         guides = [i for i in items if i["name"].startswith("Guide - ") and i["name"].endswith(".md")]
-        if (watches or guides) and eligible(folder):
-            images = [i for i in items if i["name"].lower().endswith((".jpg", ".jpeg"))]
-            if len(watches) != 1 or len(guides) != 1 or len(images) != 1:
+        images = [i for i in items if i["name"].lower().endswith((".jpg", ".jpeg"))]
+        if (watches or guides or (explicit_folder and images)) and eligible(folder):
+            if explicit_folder:
+                if any(len(group) > 1 for group in (watches, guides, images)):
+                    raise ValueError(f"Folder {current}: expected at most one Watch .md, Guide .md and JPG")
+            elif len(watches) != 1 or len(guides) != 1 or len(images) != 1:
                 raise ValueError(f"Folder {current}: expected exactly one Watch .md, Guide .md and JPG")
-            watch, guide, image = watches[0], guides[0], images[0]
-            for item in (watch, guide, image):
+            for item in watches + guides + images:
                 filename(item["name"])
-            watch_raw, guide_raw, image_raw = [drive.download(i) for i in (watch, guide, image)]
-            w, g = frontmatter(watch_raw), frontmatter(guide_raw)
-            if str(w["date"]) != str(g["date"]) or slugify(str(w["series"])) != slugify(str(g["series"])):
-                raise ValueError(f"{watch['name']}: Watch and Guide date/series must match")
-            if w.get("image") != f"/images/messages/{image['name']}":
+            watch = watches[0] if watches else None
+            guide = guides[0] if guides else None
+            image = images[0] if images else None
+            watch_raw = drive.download(watch) if watch else None
+            guide_raw = drive.download(guide) if guide else None
+            image_raw = drive.download(image) if image else None
+            w = frontmatter(watch_raw) if watch else None
+            g = frontmatter(guide_raw) if guide else None
+            if w is not None and g is not None:
+                if (str(w["date"]) != str(g["date"])
+                        or slugify(str(w["series"])) != slugify(str(g["series"]))):
+                    raise ValueError(f"{watch['name']}: Watch and Guide date/series must match")
+            if w is not None and image and w.get("image") != f"/images/messages/{image['name']}":
                 raise ValueError(f"{watch['name']}: image must reference /images/messages/{image['name']}")
             # A guide slug makes the URL independent of its Drive filename.
-            guide_slug = g.get("slug")
-            if not isinstance(guide_slug, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", guide_slug):
-                raise ValueError(f"{guide['name']}: set a lowercase, hyphenated slug")
-            if str(w.get("guide_url", "")).rstrip("/") != f"/discipleship-guide/{guide_slug}":
-                raise ValueError(f"{watch['name']}: guide_url does not match the Guide slug")
-            if not image_raw.startswith(b"\xff\xd8\xff"):
+            if g is not None:
+                guide_slug = g.get("slug")
+                if not isinstance(guide_slug, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", guide_slug):
+                    raise ValueError(f"{guide['name']}: set a lowercase, hyphenated slug")
+                if w is not None and str(w.get("guide_url", "")).rstrip("/") != f"/discipleship-guide/{guide_slug}":
+                    raise ValueError(f"{watch['name']}: guide_url does not match the Guide slug")
+            if image and not image_raw.startswith(b"\xff\xd8\xff"):
                 raise ValueError(f"{image['name']}: not a JPEG file")
-            key = slugify(str(w["series"]))
-            directory = series_dirs.get(key, root / "content/messages" / key)
-            series_dirs[key] = directory
-            series_messages.setdefault(key, []).append(w)
-            add(directory / watch["name"], watch_raw)
-            add(root / "content/discipleship-guide" / guide["name"], guide_raw)
-            add(root / "static/images/messages" / image["name"], image_raw)
-        for item in items:
-            if item["mimeType"] == FOLDER:
-                visit(item)
+            if watch:
+                key = slugify(str(w["series"]))
+                directory = series_dirs.get(key, root / "content/messages" / key)
+                series_dirs[key] = directory
+                series_messages.setdefault(key, []).append(w)
+                add(directory / watch["name"], watch_raw)
+            if guide:
+                add(root / "content/discipleship-guide" / guide["name"], guide_raw)
+            if image:
+                add(root / "static/images/messages" / image["name"], image_raw)
+        if not explicit_folder:
+            for item in items:
+                if item["mimeType"] == FOLDER:
+                    visit(item)
 
     source = drive.metadata(folder_id)
     if source["mimeType"] != FOLDER:
@@ -229,6 +244,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--all-folders", action="store_true",
                         help="Include older folders for backfills or corrections (default: last seven days)")
+    parser.add_argument("--explicit-folder", action="store_true",
+                        help="Sync available files in only the specified folder; allow incomplete sets")
     args = parser.parse_args()
     if not args.folder_id:
         parser.error("GOOGLE_DRIVE_FOLDER_ID is required")
@@ -242,7 +259,8 @@ def main():
     )
     root = Path(__file__).resolve().parents[1]
     with AuthorizedSession(credentials) as session:
-        apply_plan(plan_sync(Drive(session), args.folder_id, root, all_folders=args.all_folders),
+        apply_plan(plan_sync(Drive(session), args.folder_id, root, all_folders=args.all_folders,
+                             explicit_folder=args.explicit_folder),
                    root, args.dry_run)
 
 

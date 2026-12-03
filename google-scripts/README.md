@@ -18,6 +18,9 @@ the complete PEM text, including its matching BEGIN and END lines.
 
 Save and reload the Sheet. Select a weekly folder and run a preview before
 publishing. The dialog monitors the GitHub run and displays the sync output.
+Selected folders may contain any subset of the Watch Markdown, Guide Markdown,
+and JPG/JPEG files, with at most one of each. Only the files present are synced;
+the selected folder's age does not prevent syncing.
 
 These repository files are the maintained source. Copy updates into the live
 Apps Script project to apply them. The rest of that project's existing scripts

@@ -121,6 +121,53 @@ class SyncTests(unittest.TestCase):
             plan_sync(self.drive, "root", self.root)
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_explicit_folder_syncs_each_partial_combination(self):
+        for ids in [("watch",), ("guide",), ("image",),
+                    ("watch", "guide"), ("watch", "image"), ("guide", "image"),
+                    ("watch", "guide", "image")]:
+            with self.subTest(ids=ids):
+                drive = FakeDrive()
+                drive.folders["week"] = [i for i in drive.folders["week"] if i["id"] in ids]
+                plan = plan_sync(drive, "week", self.root, explicit_folder=True)
+                self.assertEqual(len(plan), len(ids) + ("watch" in ids))
+                for id in ids:
+                    self.assertIn(drive.data[id], plan.values())
+                self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_explicit_folder_does_not_recurse(self):
+        self.assertEqual(plan_sync(self.drive, "root", self.root, explicit_folder=True), {})
+
+    def test_explicit_folder_still_validates_available_files(self):
+        for id, raw, message in [
+            ("watch", b"No front matter", "front matter"),
+            ("guide", GUIDE.replace(b"slug: chillguy-pt2", b"slug: Invalid Slug"), "slug"),
+            ("image", b"not a JPEG", "not a JPEG"),
+        ]:
+            with self.subTest(id=id):
+                drive = FakeDrive()
+                drive.folders["week"] = [i for i in drive.folders["week"] if i["id"] == id]
+                drive.data[id] = raw
+                with self.assertRaisesRegex(ValueError, message):
+                    plan_sync(drive, "week", self.root, explicit_folder=True)
+
+    def test_explicit_folder_rejects_duplicate_types(self):
+        self.drive.folders["week"].append(item("other-guide", "Guide - Other.md"))
+        with self.assertRaisesRegex(ValueError, "at most one"):
+            plan_sync(self.drive, "week", self.root, explicit_folder=True)
+
+    def test_explicit_folder_keeps_relationship_checks_for_present_pairs(self):
+        self.drive.folders["week"] = [i for i in self.drive.folders["week"] if i["id"] != "image"]
+        self.drive.data["watch"] = WATCH.replace(b"chillguy-pt2", b"wrong-guide")
+        with self.assertRaisesRegex(ValueError, "guide_url"):
+            plan_sync(self.drive, "week", self.root, explicit_folder=True)
+
+    def test_explicit_folder_age_filter_and_override(self):
+        self.drive.folders["root"][0]["createdTime"] = "2020-01-01T00:00:00Z"
+        self.drive.folders["week"] = [i for i in self.drive.folders["week"] if i["id"] == "guide"]
+        self.assertEqual(plan_sync(self.drive, "week", self.root, explicit_folder=True), {})
+        plan = plan_sync(self.drive, "week", self.root, explicit_folder=True, all_folders=True)
+        self.assertEqual(list(plan.values()), [GUIDE])
+
     def test_broken_links_and_non_jpeg_are_rejected(self):
         for key, raw, message in [
             ("watch", WATCH.replace(b"chillguy-pt2", b"wrong-guide"), "guide_url"),

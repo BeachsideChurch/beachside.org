@@ -48,10 +48,12 @@ jobs:
           GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           ALL_FOLDERS: ${{ github.event_name == 'workflow_dispatch' && inputs.all_folders }}
+          EXPLICIT_FOLDER: ${{ github.event_name == 'workflow_dispatch' && inputs.folder_id != '' }}
         run: |
           args=()
           if [ "$DRY_RUN" = 'true' ]; then args+=(--dry-run); fi
           if [ "$ALL_FOLDERS" = 'true' ]; then args+=(--all-folders); fi
+          if [ "$EXPLICIT_FOLDER" = 'true' ]; then args+=(--explicit-folder); fi
           python scripts/sync_drive_content.py "${args[@]}"
       - name: Commit synced content
         if: github.event_name == 'schedule' || !inputs.dry_run

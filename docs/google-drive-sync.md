@@ -50,13 +50,25 @@ enabled, optionally specifying just that week's `folder_id`. For the script,
 the equivalent override is `--all-folders`. Scheduled runs always use the
 seven-day window. No eligible message folders is a successful run with no changes.
 
-Each message folder must contain exactly one of each:
+Scheduled syncs and manual runs without `folder_id` require each message folder
+to contain exactly one of each:
 
 | Drive file | GitHub destination |
 | --- | --- |
 | `Watch - 2026-11-01 Just a Chill Guy P2.md` | `content/messages/just-a-chill-guy/Watch - 2026-11-01 Just a Chill Guy P2.md` |
 | `Guide - 2026-11-01 Just a Chill Guy P2.md` | `content/discipleship-guide/Guide - 2026-11-01 Just a Chill Guy P2.md` |
 | `chillguy.jpg` | `static/images/messages/chillguy.jpg` |
+
+When a manual run supplies `folder_id`, the workflow sets `EXPLICIT_FOLDER=true`
+and passes `--explicit-folder` to the Python script. This reads only that folder,
+without descending into subfolders, and syncs whichever of the three file types
+are present. Missing types are allowed; duplicate files of a type are rejected.
+Each present file is still validated. Watch/Guide date, series, and Guide URL
+checks apply when both Markdown files are present; the image reference check
+applies when both the Watch and image are present. Missing files leave existing
+repository content untouched. The seven-day filter still applies unless
+`all_folders` is enabled. The Google Sheet integration supplies a folder ID and
+enables `all_folders`, so it also supports partial uploads of older folders.
 
 The Markdown files must be uploaded `.md` files with Hugo YAML front matter,
 as in the existing repository. Google Docs named with `.md` are rejected.
@@ -91,10 +103,11 @@ existing image filename replaces that image everywhere it is referenced.
 ## Failure behavior and deployment
 
 All selected folders are downloaded and validated before any files are written.
-An incomplete weekly upload, conflicting destination, missing front matter,
+An incomplete weekly upload in normal mode, conflicting destination, missing front matter,
 incorrect link, or failed Drive request fails the whole run without a sync commit.
-Finish uploading all three files before running the sync. Folders with neither
-a Watch nor a Guide are ignored. Unchanged files produce no commit. Concurrent
+Finish uploading all three files before a scheduled sync, or specify `folder_id`
+for a partial sync. In normal mode, folders with neither a Watch nor a Guide are
+ignored; explicit-folder mode also accepts image-only folders. Unchanged files produce no commit. Concurrent
 sync runs are serialized; if someone pushes after checkout, Git rejects the push
 and the next run can retry against the newer branch. No force push is used.
 

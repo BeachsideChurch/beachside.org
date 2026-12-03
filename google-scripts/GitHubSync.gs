@@ -242,9 +242,12 @@ function bscCheckFolder_(id) {
     }
     counts[kind]++;
   }
-  if (counts.watch !== 1 || counts.guide !== 1 || counts.image !== 1) {
-    throw new Error('Select one weekly folder containing exactly one ' +
+  if (counts.watch > 1 || counts.guide > 1 || counts.image > 1) {
+    throw new Error('Select one weekly folder containing at most one ' +
       'Watch .md, one Guide .md, and one JPG/JPEG.');
+  }
+  if (counts.watch + counts.guide + counts.image === 0) {
+    throw new Error('The selected folder has no Watch .md, Guide .md, or JPG/JPEG files to sync.');
   }
   return folder;
 }
