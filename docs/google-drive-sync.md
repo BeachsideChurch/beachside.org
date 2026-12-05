@@ -51,13 +51,23 @@ the equivalent override is `--all-folders`. Scheduled runs always use the
 seven-day window. No eligible message folders is a successful run with no changes.
 
 Scheduled syncs and manual runs without `folder_id` require each message folder
-to contain exactly one of each:
+to contain exactly one Watch Markdown file and one Guide Markdown file. Artwork
+is optional and is synced when present:
 
 | Drive file | GitHub destination |
 | --- | --- |
 | `Watch - 2026-11-01 Just a Chill Guy P2.md` | `content/messages/just-a-chill-guy/Watch - 2026-11-01 Just a Chill Guy P2.md` |
 | `Guide - 2026-11-01 Just a Chill Guy P2.md` | `content/discipleship-guide/Guide - 2026-11-01 Just a Chill Guy P2.md` |
 | `chillguy.jpg` | `static/images/messages/chillguy.jpg` |
+
+Artwork can be `.jpg`, `.jpeg`, or `.png` (case-insensitive). Include at most one
+image per weekly folder, regardless of format. The file signature must match its
+extension; renaming a JPEG to `.png` does not convert it.
+
+Upload shared series artwork with Part 1, then reference that same image path in
+later Watch files without uploading it again. A folder without artwork leaves
+existing repository images untouched; the referenced image must already be in
+the repository or be included in another folder in the same sync.
 
 When a manual run supplies `folder_id`, the workflow sets `EXPLICIT_FOLDER=true`
 and passes `--explicit-folder` to the Python script. This reads only that folder,
@@ -75,8 +85,8 @@ as in the existing repository. Google Docs named with `.md` are rejected.
 Transcripts, text files, and other unrelated files are ignored.
 
 The Watch and Guide must have `title`, `date`, and `series`; their dates and
-series must match. The Watch must reference the JPG as
-`image: /images/messages/chillguy.jpg`. Give the Guide an explicit slug, for
+series must match. The Watch must reference the image's exact filename as
+`image: /images/messages/chillguy.jpg` (or, for PNG, `image: /images/messages/chillguy.png`). Give the Guide an explicit slug, for
 example `slug: chillguy-pt2`, and set the Watch's
 `guide_url: /discipleship-guide/chillguy-pt2/`. Other fields and Markdown bodies
 are copied byte for byte, including publication status (`draft`). Review Drive
@@ -95,7 +105,7 @@ renaming a file creates a new
 destination, and the old one must be removed separately. An existing page with
 a different filename is not automatically matched by title or slug.
 
-Repeated JPG names are useful for shared series artwork. They must have identical
+Repeated image names are useful for shared series artwork. They must have identical
 bytes across all weekly folders included in a run; conflicting files abort the
 batch. Use unique image filenames if artwork differs between weeks. Updating an
 existing image filename replaces that image everywhere it is referenced.
@@ -105,8 +115,8 @@ existing image filename replaces that image everywhere it is referenced.
 All selected folders are downloaded and validated before any files are written.
 An incomplete weekly upload in normal mode, conflicting destination, missing front matter,
 incorrect link, or failed Drive request fails the whole run without a sync commit.
-Finish uploading all three files before a scheduled sync, or specify `folder_id`
-for a partial sync. In normal mode, folders with neither a Watch nor a Guide are
+Finish uploading both Markdown files and any new artwork before a scheduled sync,
+or specify `folder_id` for a partial sync. In normal mode, folders with neither a Watch nor a Guide are
 ignored; explicit-folder mode also accepts image-only folders. Unchanged files produce no commit. Concurrent
 sync runs are serialized; if someone pushes after checkout, Git rejects the push
 and the next run can retry against the newer branch. No force push is used.

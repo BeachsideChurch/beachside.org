@@ -144,13 +144,13 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
         items = sorted(drive.children(current), key=lambda item: (item["name"], item["id"]))
         watches = [i for i in items if i["name"].startswith("Watch - ") and i["name"].endswith(".md")]
         guides = [i for i in items if i["name"].startswith("Guide - ") and i["name"].endswith(".md")]
-        images = [i for i in items if i["name"].lower().endswith((".jpg", ".jpeg"))]
+        images = [i for i in items if i["name"].lower().endswith((".jpg", ".jpeg", ".png"))]
         if (watches or guides or (explicit_folder and images)) and eligible(folder):
             if explicit_folder:
                 if any(len(group) > 1 for group in (watches, guides, images)):
-                    raise ValueError(f"Folder {current}: expected at most one Watch .md, Guide .md and JPG")
-            elif len(watches) != 1 or len(guides) != 1 or len(images) != 1:
-                raise ValueError(f"Folder {current}: expected exactly one Watch .md, Guide .md and JPG")
+                    raise ValueError(f"Folder {current}: expected at most one Watch .md, Guide .md and JPG/JPEG/PNG image")
+            elif len(watches) != 1 or len(guides) != 1 or len(images) > 1:
+                raise ValueError(f"Folder {current}: expected exactly one Watch .md and Guide .md, and at most one JPG/JPEG/PNG image")
             for item in watches + guides + images:
                 filename(item["name"])
             watch = watches[0] if watches else None
@@ -174,8 +174,12 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
                     raise ValueError(f"{guide['name']}: set a lowercase, hyphenated slug")
                 if w is not None and str(w.get("guide_url", "")).rstrip("/") != f"/discipleship-guide/{guide_slug}":
                     raise ValueError(f"{watch['name']}: guide_url does not match the Guide slug")
-            if image and not image_raw.startswith(b"\xff\xd8\xff"):
-                raise ValueError(f"{image['name']}: not a JPEG file")
+            if image:
+                is_png = image["name"].lower().endswith(".png")
+                signature = b"\x89PNG\r\n\x1a\n" if is_png else b"\xff\xd8\xff"
+                if not image_raw.startswith(signature):
+                    image_format = "PNG" if is_png else "JPEG"
+                    raise ValueError(f"{image['name']}: not a {image_format} file")
             if watch:
                 key = slugify(str(w["series"]))
                 directory = series_dirs.get(key, root / "content/messages" / key)

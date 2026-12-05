@@ -87,6 +87,46 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(plan[index].replace(b'\nlastmod: "2026-11-01"', b''), original)
         self.assertEqual(index.read_bytes(), original)
 
+    def test_png_sync_preserves_bytes_and_exact_filename(self):
+        for extension in ("png", "PNG"):
+            for image_only in (False, True):
+                with self.subTest(extension=extension, image_only=image_only):
+                    drive = FakeDrive()
+                    name = f"chillguy.{extension}"
+                    drive.folders["week"][2].update(name=name, mimeType="image/png")
+                    drive.data["image"] = b"\x89PNG\r\n\x1a\ntest-png"
+                    drive.data["watch"] = WATCH.replace(b"chillguy.jpg", name.encode())
+                    if image_only:
+                        drive.folders["week"] = [drive.folders["week"][2]]
+                    plan = plan_sync(drive, "week", self.root, explicit_folder=image_only)
+                    self.assertEqual(plan[self.root / "static/images/messages" / name], drive.data["image"])
+                    if not image_only:
+                        index = self.root / "content/messages/just-a-chill-guy/_index.md"
+                        self.assertEqual(frontmatter(plan[index])["image"], f"/images/messages/{name}")
+
+    def test_image_signature_must_match_extension(self):
+        for name, raw, message in [
+            ("chillguy.png", b"not a PNG", "not a PNG"),
+            ("chillguy.png", b"\xff\xd8\xfftest-jpeg", "not a PNG"),
+            ("chillguy.png", b"\x89PNG", "not a PNG"),
+            ("chillguy.jpg", b"\x89PNG\r\n\x1a\ntest-png", "not a JPEG"),
+        ]:
+            with self.subTest(name=name, raw=raw):
+                drive = FakeDrive()
+                drive.folders["week"][2]["name"] = name
+                drive.data["watch"] = WATCH.replace(b"chillguy.jpg", name.encode())
+                drive.data["image"] = raw
+                with self.assertRaisesRegex(ValueError, message):
+                    plan_sync(drive, "week", self.root)
+                self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_jpeg_and_png_together_are_rejected(self):
+        self.drive.folders["week"].append(item("png", "chillguy.png", "image/png"))
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit):
+                with self.assertRaisesRegex(ValueError, "at most one" if explicit else "exactly one"):
+                    plan_sync(self.drive, "week", self.root, explicit_folder=explicit)
+
     def test_multiple_parts_create_one_index_with_first_date_and_latest_lastmod(self):
         self.drive.folders["root"].append(item("earlier", "Z earlier message", FOLDER))
         self.drive.folders["earlier"] = [
@@ -120,6 +160,29 @@ class SyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly one"):
             plan_sync(self.drive, "root", self.root)
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_scheduled_sync_without_artwork_reuses_existing_image(self):
+        image = self.root / "static/images/messages/chillguy.jpg"
+        image.parent.mkdir(parents=True)
+        image.write_bytes(self.drive.data["image"])
+        self.drive.folders["week"] = [i for i in self.drive.folders["week"] if i["id"] != "image"]
+        plan = plan_sync(self.drive, "root", self.root)
+        self.assertEqual(len(plan), 3)
+        self.assertNotIn(image, plan)
+        self.assertIn(WATCH, plan.values())
+        apply_plan(plan, self.root)
+        self.assertEqual(image.read_bytes(), self.drive.data["image"])
+
+    def test_scheduled_sync_shares_artwork_between_folders(self):
+        self.drive.folders["root"].append(item("later", "Part 3", FOLDER))
+        self.drive.folders["later"] = [item("watch3", "Watch - Part 3.md"),
+                                       item("guide3", "Guide - Part 3.md")]
+        self.drive.data["watch3"] = WATCH.replace(b"pt2", b"pt3").replace(b"Part 2", b"Part 3")
+        self.drive.data["guide3"] = GUIDE.replace(b"pt2", b"pt3").replace(b"Part 2", b"Part 3")
+        plan = plan_sync(self.drive, "root", self.root)
+        self.assertEqual(len(plan), 6)
+        self.assertIn(self.drive.data["watch3"], plan.values())
+        self.assertEqual(len([p for p in plan if p.parent == self.root / "static/images/messages"]), 1)
 
     def test_explicit_folder_syncs_each_partial_combination(self):
         for ids in [("watch",), ("guide",), ("image",),
