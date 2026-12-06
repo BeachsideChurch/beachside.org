@@ -109,6 +109,7 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
     plan = {}
     series_dirs = {}
     series_messages = {}
+    series_watches = {}
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=7)
 
@@ -182,10 +183,8 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
                     raise ValueError(f"{image['name']}: not a {image_format} file")
             if watch:
                 key = slugify(str(w["series"]))
-                directory = series_dirs.get(key, root / "content/messages" / key)
-                series_dirs[key] = directory
                 series_messages.setdefault(key, []).append(w)
-                add(directory / watch["name"], watch_raw)
+                series_watches.setdefault(key, []).append((watch["name"], watch_raw))
             if guide:
                 add(root / "content/discipleship-guide" / guide["name"], guide_raw)
             if image:
@@ -199,6 +198,14 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
     if source["mimeType"] != FOLDER:
         raise ValueError("The sync source must be a Drive folder")
     visit(source)
+    # Choose a new series folder after reading every week so Drive traversal
+    # order cannot determine the month. Existing folders always stay in place.
+    for key, messages in series_messages.items():
+        first_date = min(message_date(w["date"]) for w in messages)
+        directory = series_dirs.setdefault(
+            key, root / "content/messages" / f"{first_date:%Y-%m}-{key}")
+        for name, raw in series_watches[key]:
+            add(directory / name, raw)
     if not plan:
         print("No eligible message folders found; nothing to sync.")
         return plan
@@ -223,7 +230,7 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
         else:
             first = min(messages, key=lambda w: message_date(w["date"]))
             data = {k: first[k] for k in ("series", "date", "image", "description", "draft") if k in first}
-            data.update(title=first["series"], layout="series", lastmod=max(dates))
+            data.update(title=first["series"], slug=key, layout="series", lastmod=max(dates))
             add(index, ("---\n" + dump_content(data) + "---\n").encode())
     return plan
 

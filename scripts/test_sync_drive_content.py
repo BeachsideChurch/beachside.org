@@ -67,6 +67,10 @@ class SyncTests(unittest.TestCase):
     def test_routing_preserves_bytes_and_repeated_runs_are_unchanged(self):
         plan = plan_sync(self.drive, "root", self.root)
         self.assertEqual(len(plan), 4)  # Includes new series landing page.
+        directory = self.root / "content/messages/2026-11-just-a-chill-guy"
+        self.assertEqual(plan[directory / "Watch - 2026-11-01 Just a Chill Guy P2.md"], WATCH)
+        self.assertIn(directory / "_index.md", plan)
+        self.assertEqual(frontmatter(plan[directory / "_index.md"])["slug"], "just-a-chill-guy")
         self.assertEqual(len(apply_plan(plan, self.root, dry_run=True)), 4)
         self.assertEqual(list(self.root.iterdir()), [])
         apply_plan(plan, self.root)
@@ -101,7 +105,7 @@ class SyncTests(unittest.TestCase):
                     plan = plan_sync(drive, "week", self.root, explicit_folder=image_only)
                     self.assertEqual(plan[self.root / "static/images/messages" / name], drive.data["image"])
                     if not image_only:
-                        index = self.root / "content/messages/just-a-chill-guy/_index.md"
+                        index = self.root / "content/messages/2026-11-just-a-chill-guy/_index.md"
                         self.assertEqual(frontmatter(plan[index])["image"], f"/images/messages/{name}")
 
     def test_image_signature_must_match_extension(self):
@@ -135,11 +139,21 @@ class SyncTests(unittest.TestCase):
         self.drive.data["watch1"] = WATCH.replace(b"2026-11-01", b"2026-10-25").replace(b"Part 2", b"Part 1").replace(b"pt2", b"pt1")
         self.drive.data["guide1"] = GUIDE.replace(b"2026-11-01", b"2026-10-25").replace(b"Part 2", b"Part 1").replace(b"pt2", b"pt1")
         plan = plan_sync(self.drive, "root", self.root)
-        directory = self.root / "content/messages/just-a-chill-guy"
+        directory = self.root / "content/messages/2026-10-just-a-chill-guy"
         data = frontmatter(plan[directory / "_index.md"])
         self.assertEqual(str(data["date"]), "2026-10-25")
         self.assertEqual(str(data["lastmod"]), "2026-11-01")
         self.assertEqual(len([p for p in plan if p.parent == directory]), 3)
+
+    def test_later_month_reuses_existing_prefixed_directory(self):
+        apply_plan(plan_sync(self.drive, "root", self.root), self.root)
+        self.drive.data["watch"] = WATCH.replace(b"2026-11-01", b"2026-12-06")
+        self.drive.data["guide"] = GUIDE.replace(b"2026-11-01", b"2026-12-06")
+        plan = plan_sync(self.drive, "root", self.root)
+        directory = self.root / "content/messages/2026-11-just-a-chill-guy"
+        self.assertIn(directory / "Watch - 2026-11-01 Just a Chill Guy P2.md", plan)
+        self.assertEqual(str(frontmatter(plan[directory / "_index.md"])["lastmod"]), "2026-12-06")
+        self.assertFalse(any(p.parent.name == "2026-12-just-a-chill-guy" for p in plan))
 
     def test_existing_index_preserves_content_and_old_sync_does_not_regress_lastmod(self):
         directory = self.root / "content/messages/just-a-chill-guy"

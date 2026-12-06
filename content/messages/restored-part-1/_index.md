@@ -1,5 +1,6 @@
 ---
 title: Restored
+slug: restored-part-1
 date: 2026-05-31T09:00:00-05:00
 lastmod: 2026-06-14T09:00:00-05:00
 layout: series

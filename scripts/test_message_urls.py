@@ -102,7 +102,7 @@ class MessageURLTests(unittest.TestCase):
                 (layouts / name).write_text('{{ .RelPermalink }}', encoding='utf-8')
 
             cases = [
-                ('messages/_index.md', 'Watch Messages', '', '/messages/'),
+                ('messages/_index.md', 'Watch Messages', 'slug: messages\n', '/messages/'),
                 ('messages/a-series/source-name.md', 'Finding Hope', '',
                  '/messages/a-series/finding-hope/'),
                 ('messages/a-series/blank.md', 'Another Title', 'slug: ""\n',
@@ -123,7 +123,11 @@ class MessageURLTests(unittest.TestCase):
                  'part_number: 4\nslug: special-message\n', '/messages/a-series/special-message/'),
                 ('messages/no-series.md', 'No Series', 'part_number: 5\n', '/messages/part-5/'),
                 ('messages/a-series/_index.md', 'Different Series Title',
-                 'series: A Series\npart_number: 1\n', '/messages/a-series/'),
+                 'series: A Series\nslug: a-series\npart_number: 1\n', '/messages/a-series/'),
+                ('messages/2026-12-dwell/_index.md', 'Dwell',
+                 'slug: dwell\n', '/messages/dwell/'),
+                ('messages/2026-12-dwell/part-1.md', 'Dwell Part 1',
+                 'part_number: 1\n', '/messages/dwell/part-1/'),
                 ('other/source.md', 'Other Title', '', '/other/source/'),
             ]
             for filename, title, extra, _ in cases:

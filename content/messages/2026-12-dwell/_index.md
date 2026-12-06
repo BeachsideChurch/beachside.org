@@ -7,6 +7,7 @@ description: Discover how the story of Scripture moves from distant curtains and
   fellowship.
 draft: false
 title: Dwell
+slug: dwell
 layout: series
 lastmod: 2026-12-06
 ---

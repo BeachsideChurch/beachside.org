@@ -56,7 +56,7 @@ is optional and is synced when present:
 
 | Drive file | GitHub destination |
 | --- | --- |
-| `Watch - 2026-11-01 Just a Chill Guy P2.md` | `content/messages/just-a-chill-guy/Watch - 2026-11-01 Just a Chill Guy P2.md` |
+| `Watch - 2026-11-01 Just a Chill Guy P2.md` | `content/messages/2026-11-just-a-chill-guy/Watch - 2026-11-01 Just a Chill Guy P2.md` (new series) |
 | `Guide - 2026-11-01 Just a Chill Guy P2.md` | `content/discipleship-guide/Guide - 2026-11-01 Just a Chill Guy P2.md` |
 | `chillguy.jpg` | `static/images/messages/chillguy.jpg` |
 
@@ -93,10 +93,17 @@ are copied byte for byte, including publication status (`draft`). Review Drive
 content before syncing published files.
 
 The Watch's `series` selects an existing series directory, ignoring differences
-in case and punctuation. For a new series, the sync creates a hyphenated directory
-and a basic `_index.md` using the earliest imported Watch's metadata. Multiple
-weekly folders with the same `series` go into that same series directory. The
-new index's `date` is the earliest imported message date; its `lastmod` is the
+in case and punctuation. For a new series, the sync creates a `yyyy-mm-series-name`
+directory (for example, `2026-12-dwell`) and a basic `_index.md` using the earliest
+imported Watch's metadata. The prefix uses that Watch's message date, not the
+Drive folder creation date or the sync date. Multiple weekly folders with the
+same `series` go into that same series directory. The folder name stays fixed
+on subsequent syncs, including older backfills and parts
+in later months. Existing series folders are reused without renaming. New folder
+indexes include a series-only `slug`, so the date prefix stays out of public URLs:
+`2026-12-dwell` uses `/messages/dwell/` and `/messages/dwell/part-1/`.
+Message permalinks use `:sectionslugs` to honor the series index's slug.
+The new index's `date` is the earliest imported message date; its `lastmod` is the
 latest message date. For existing indexes, only `lastmod` is updated, preserving
 other fields, comments, and body content. Dates from existing message files also
 count, and syncing an older week never moves `lastmod` backward. This is the
