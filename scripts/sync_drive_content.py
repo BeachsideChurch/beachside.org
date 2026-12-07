@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import unquote, urlsplit
 
 import yaml
 
@@ -110,6 +111,8 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
     series_dirs = {}
     series_messages = {}
     series_watches = {}
+    artwork = []
+    image_series = {}
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=7)
 
@@ -126,6 +129,14 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
         if key in series_dirs and series_dirs[key] != index.parent:
             raise ValueError(f"Ambiguous existing series: {data['series']}")
         series_dirs[key] = index.parent
+        for page in index.parent.glob("*.md"):
+            reference = frontmatter(page.read_bytes()).get("image")
+            if reference:
+                name = Path(unquote(urlsplit(str(reference)).path)).name
+                image_series.setdefault(name, set()).add(key)
+        for image in index.parent.iterdir():
+            if image.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                image_series.setdefault(image.name, set()).add(key)
 
     def add(path, raw):
         path = path.resolve()
@@ -166,8 +177,11 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
                 if (str(w["date"]) != str(g["date"])
                         or slugify(str(w["series"])) != slugify(str(g["series"]))):
                     raise ValueError(f"{watch['name']}: Watch and Guide date/series must match")
-            if w is not None and image and w.get("image") != f"/images/messages/{image['name']}":
-                raise ValueError(f"{watch['name']}: image must reference /images/messages/{image['name']}")
+            if w is not None and image:
+                reference = urlsplit(str(w.get("image", "")))
+                if (reference.scheme or reference.netloc
+                        or Path(unquote(reference.path)).name != image["name"]):
+                    raise ValueError(f"{watch['name']}: image must reference {image['name']}")
             # A guide slug makes the URL independent of its Drive filename.
             if g is not None:
                 guide_slug = g.get("slug")
@@ -185,10 +199,15 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
                 key = slugify(str(w["series"]))
                 series_messages.setdefault(key, []).append(w)
                 series_watches.setdefault(key, []).append((watch["name"], watch_raw))
+                if w.get("image"):
+                    name = Path(unquote(urlsplit(str(w["image"])).path)).name
+                    image_series.setdefault(name, set()).add(key)
             if guide:
                 add(root / "content/discipleship-guide" / guide["name"], guide_raw)
             if image:
-                add(root / "static/images/messages" / image["name"], image_raw)
+                metadata = w if w is not None else g
+                key = slugify(str(metadata["series"])) if metadata is not None else None
+                artwork.append((image["name"], image_raw, key))
         if not explicit_folder:
             for item in items:
                 if item["mimeType"] == FOLDER:
@@ -206,6 +225,15 @@ def plan_sync(drive, folder_id, root, *, now=None, all_folders=False, explicit_f
             key, root / "content/messages" / f"{first_date:%Y-%m}-{key}")
         for name, raw in series_watches[key]:
             add(directory / name, raw)
+    for name, raw, key in artwork:
+        if key is None:
+            candidates = image_series.get(name, set())
+            if len(candidates) != 1:
+                raise ValueError(f"{name}: cannot identify a unique series; include a Watch or Guide .md")
+            key = next(iter(candidates))
+        if key not in series_dirs:
+            raise ValueError(f"{name}: new series artwork requires a Watch .md to create its series index")
+        add(series_dirs[key] / name, raw)
     if not plan:
         print("No eligible message folders found; nothing to sync.")
         return plan

@@ -17,6 +17,8 @@ def describe_file(path):
     if parts[:2] == ("content", "discipleship-guide"):
         return "Guide"
     if parts[:2] == ("content", "messages"):
+        if PurePosixPath(path).suffix.lower() in (".jpg", ".jpeg", ".png"):
+            return "Artwork"
         return "Series index" if parts[-1] == "_index.md" else "Watch"
     return "Artwork"
 

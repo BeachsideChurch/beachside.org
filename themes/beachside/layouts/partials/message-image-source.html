@@ -1,0 +1,16 @@
+{{- /* Resolve series artwork before passing its published URL to the CDN. */ -}}
+{{- $source := .src -}}
+{{- with .page -}}
+  {{- if and (eq .Section "messages") (not (findRE `^(https?:)?//` $source)) -}}
+    {{- $name := $source -}}
+    {{- if hasPrefix $source "/images/messages/" -}}
+      {{- $name = strings.TrimPrefix "/images/messages/" $source -}}
+    {{- end -}}
+    {{- if not (hasPrefix $name "/") -}}
+      {{- with .CurrentSection.Resources.Get $name -}}
+        {{- $source = .RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $source -}}

@@ -19,8 +19,14 @@ the complete PEM text, including its matching BEGIN and END lines.
 Save and reload the Sheet. Select a weekly folder and run a preview before
 publishing. The dialog monitors the GitHub run and displays the sync output.
 Selected folders may contain any subset of the Watch Markdown, Guide Markdown,
-and JPG/JPEG files, with at most one of each. Only the files present are synced;
+and JPG/JPEG/PNG files, with at most one of each. Only the files present are synced;
 the selected folder's age does not prevent syncing.
+
+Artwork is stored in the matching message series folder. Include a Watch for a
+new series. Image-only uploads need a filename that identifies exactly one
+existing series; otherwise, include a Watch or Guide to identify the series.
+When updating an existing Apps Script installation, copy the updated
+`GitHubSync.gs` code to enable PNG recognition in the folder check.
 
 These repository files are the maintained source. Copy updates into the live
 Apps Script project to apply them. The rest of that project's existing scripts

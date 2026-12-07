@@ -6,10 +6,14 @@ import subprocess
 import tempfile
 import unittest
 
-from build_drive_sync_commit import build_message
+from build_drive_sync_commit import build_message, describe_file
 
 
 class CommitMessageTests(unittest.TestCase):
+    def test_series_artwork_is_not_a_watch_file(self):
+        for extension in ("jpg", "jpeg", "png", "PNG"):
+            self.assertEqual(describe_file(f"content/messages/2026-12-dwell/Dwell FINAL.{extension}"), "Artwork")
+
     def test_staged_message_names_and_changed_file_types(self):
         original = Path.cwd()
         with tempfile.TemporaryDirectory() as temp:

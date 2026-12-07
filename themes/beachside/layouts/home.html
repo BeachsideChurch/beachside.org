@@ -83,10 +83,11 @@
   {{ $messages := where (where site.Pages "Section" "messages") "Params.video_url" "ne" nil }}
   {{ $messages = where $messages "Params.video_url" "ne" "" }}
   {{ range first 1 $messages.ByDate.Reverse }}
+    {{ $messagePage := . }}
     <section class="home-message" aria-labelledby="message-title">
       <div class="home-container home-section-space home-split">
         <a class="home-message-art" href="{{ .RelPermalink }}" aria-label="Watch {{ .Title }}">
-          {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "width" 960) | safeHTMLAttr }} alt="" loading="lazy" width="960" height="540">{{ end }}
+          {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "page" $messagePage "width" 960) | safeHTMLAttr }} alt="" loading="lazy" width="960" height="540">{{ end }}
           <span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span>
         </a>
         <div>

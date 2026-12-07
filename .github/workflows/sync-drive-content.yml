@@ -55,7 +55,7 @@ jobs:
       - name: Commit synced content
         if: ${{ !inputs.dry_run }}
         run: |
-          git add -- content/messages content/discipleship-guide static/images/messages
+          git add -- content/messages content/discipleship-guide
           if git diff --cached --quiet; then
             echo 'No content changes to commit.'
             exit 0

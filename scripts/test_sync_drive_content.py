@@ -75,7 +75,8 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [])
         apply_plan(plan, self.root)
         self.assertEqual((self.root / "content/discipleship-guide/Guide - 2026-11-01 Just a Chill Guy P2.md").read_bytes(), GUIDE)
-        self.assertEqual((self.root / "static/images/messages/chillguy.jpg").read_bytes(), self.drive.data["image"])
+        self.assertEqual((directory / "chillguy.jpg").read_bytes(), self.drive.data["image"])
+        self.assertFalse((self.root / "static").exists())
         self.assertEqual(apply_plan(plan_sync(self.drive, "root", self.root), self.root), [])
 
     def test_existing_series_directory_is_preserved(self):
@@ -95,18 +96,75 @@ class SyncTests(unittest.TestCase):
         for extension in ("png", "PNG"):
             for image_only in (False, True):
                 with self.subTest(extension=extension, image_only=image_only):
+                    self.root = Path(self.temp.name).resolve() / f"{extension}-{image_only}"
                     drive = FakeDrive()
                     name = f"chillguy.{extension}"
                     drive.folders["week"][2].update(name=name, mimeType="image/png")
                     drive.data["image"] = b"\x89PNG\r\n\x1a\ntest-png"
                     drive.data["watch"] = WATCH.replace(b"chillguy.jpg", name.encode())
                     if image_only:
+                        directory = self.root / "content/messages/2026-11-just-a-chill-guy"
+                        directory.mkdir(parents=True, exist_ok=True)
+                        (directory / "_index.md").write_bytes(drive.data["watch"])
                         drive.folders["week"] = [drive.folders["week"][2]]
                     plan = plan_sync(drive, "week", self.root, explicit_folder=image_only)
-                    self.assertEqual(plan[self.root / "static/images/messages" / name], drive.data["image"])
+                    self.assertEqual(plan[self.root / "content/messages/2026-11-just-a-chill-guy" / name], drive.data["image"])
                     if not image_only:
                         index = self.root / "content/messages/2026-11-just-a-chill-guy/_index.md"
                         self.assertEqual(frontmatter(plan[index])["image"], f"/images/messages/{name}")
+
+    def test_image_only_requires_unambiguous_series(self):
+        self.drive.folders["week"] = [self.drive.folders["week"][2]]
+        with self.assertRaisesRegex(ValueError, "cannot identify a unique series"):
+            plan_sync(self.drive, "week", self.root, explicit_folder=True)
+        for name, series in [("one", "One"), ("two", "Two")]:
+            directory = self.root / "content/messages" / name
+            directory.mkdir(parents=True)
+            (directory / "_index.md").write_bytes(WATCH.replace(b"Just a Chill Guy", series.encode()))
+        with self.assertRaisesRegex(ValueError, "cannot identify a unique series"):
+            plan_sync(self.drive, "week", self.root, explicit_folder=True)
+
+    def test_jpeg_extensions_and_spaces_preserve_filename(self):
+        for name in ("Series Art.jpeg", "Series Art.JPG", "Series Art.JPEG"):
+            with self.subTest(name=name):
+                drive = FakeDrive()
+                drive.folders["week"][2]["name"] = name
+                drive.data["watch"] = WATCH.replace(b"chillguy.jpg", name.encode())
+                plan = plan_sync(drive, "week", self.root)
+                destination = self.root / "content/messages/2026-11-just-a-chill-guy" / name
+                self.assertEqual(plan[destination], drive.data["image"])
+
+    def test_guide_and_image_use_existing_series(self):
+        directory = self.root / "content/messages/old-series-folder"
+        directory.mkdir(parents=True)
+        (directory / "_index.md").write_bytes(WATCH)
+        self.drive.folders["week"] = self.drive.folders["week"][1:3]
+        plan = plan_sync(self.drive, "week", self.root, explicit_folder=True)
+        self.assertEqual(plan[directory / "chillguy.jpg"], self.drive.data["image"])
+
+    def test_artwork_for_new_series_requires_watch(self):
+        self.drive.folders["week"] = self.drive.folders["week"][1:3]
+        with self.assertRaisesRegex(ValueError, "new series artwork requires a Watch"):
+            plan_sync(self.drive, "week", self.root, explicit_folder=True)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_local_image_references_are_preserved(self):
+        for reference in ["chillguy.jpg", "/messages/just-a-chill-guy/chillguy.jpg"]:
+            with self.subTest(reference=reference):
+                self.drive.data["watch"] = WATCH.replace(b"/images/messages/chillguy.jpg", reference.encode())
+                plan = plan_sync(self.drive, "week", self.root)
+                self.assertIn(self.drive.data["watch"], plan.values())
+
+    def test_same_artwork_name_in_different_series_is_allowed(self):
+        self.drive.folders["root"].append(item("other", "Other series", FOLDER))
+        self.drive.folders["other"] = [item("other-watch", "Watch - Other.md"),
+                                       item("other-guide", "Guide - Other.md"),
+                                       item("other-image", "chillguy.jpg", "image/jpeg")]
+        self.drive.data["other-watch"] = WATCH.replace(b"Just a Chill Guy", b"Another Series")
+        self.drive.data["other-guide"] = GUIDE.replace(b"Just a Chill Guy", b"Another Series")
+        self.drive.data["other-image"] = b"\xff\xd8\xffdifferent"
+        plan = plan_sync(self.drive, "root", self.root)
+        self.assertEqual(len([p for p in plan if p.suffix == ".jpg"]), 2)
 
     def test_image_signature_must_match_extension(self):
         for name, raw, message in [
@@ -143,7 +201,7 @@ class SyncTests(unittest.TestCase):
         data = frontmatter(plan[directory / "_index.md"])
         self.assertEqual(str(data["date"]), "2026-10-25")
         self.assertEqual(str(data["lastmod"]), "2026-11-01")
-        self.assertEqual(len([p for p in plan if p.parent == directory]), 3)
+        self.assertEqual(len([p for p in plan if p.parent == directory]), 4)
 
     def test_later_month_reuses_existing_prefixed_directory(self):
         apply_plan(plan_sync(self.drive, "root", self.root), self.root)
@@ -196,7 +254,7 @@ class SyncTests(unittest.TestCase):
         plan = plan_sync(self.drive, "root", self.root)
         self.assertEqual(len(plan), 6)
         self.assertIn(self.drive.data["watch3"], plan.values())
-        self.assertEqual(len([p for p in plan if p.parent == self.root / "static/images/messages"]), 1)
+        self.assertEqual(len([p for p in plan if p.suffix == ".jpg"]), 1)
 
     def test_explicit_folder_syncs_each_partial_combination(self):
         for ids in [("watch",), ("guide",), ("image",),
@@ -205,11 +263,15 @@ class SyncTests(unittest.TestCase):
             with self.subTest(ids=ids):
                 drive = FakeDrive()
                 drive.folders["week"] = [i for i in drive.folders["week"] if i["id"] in ids]
+                if "image" in ids and "watch" not in ids:
+                    directory = self.root / "content/messages/existing-series"
+                    directory.mkdir(parents=True, exist_ok=True)
+                    (directory / "_index.md").write_bytes(WATCH)
                 plan = plan_sync(drive, "week", self.root, explicit_folder=True)
                 self.assertEqual(len(plan), len(ids) + ("watch" in ids))
                 for id in ids:
                     self.assertIn(drive.data[id], plan.values())
-                self.assertEqual(list(self.root.iterdir()), [])
+                self.assertFalse((self.root / "static").exists())
 
     def test_explicit_folder_does_not_recurse(self):
         self.assertEqual(plan_sync(self.drive, "root", self.root, explicit_folder=True), {})

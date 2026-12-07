@@ -57,16 +57,25 @@ is optional and is synced when present:
 | --- | --- |
 | `Watch - 2026-11-01 Just a Chill Guy P2.md` | `content/messages/2026-11-just-a-chill-guy/Watch - 2026-11-01 Just a Chill Guy P2.md` (new series) |
 | `Guide - 2026-11-01 Just a Chill Guy P2.md` | `content/discipleship-guide/Guide - 2026-11-01 Just a Chill Guy P2.md` |
-| `chillguy.jpg` | `static/images/messages/chillguy.jpg` |
+| `chillguy.jpg` | `content/messages/2026-11-just-a-chill-guy/chillguy.jpg` (same series folder as the Watch) |
 
 Artwork can be `.jpg`, `.jpeg`, or `.png` (case-insensitive). Include at most one
 image per weekly folder, regardless of format. The file signature must match its
 extension; renaming a JPEG to `.png` does not convert it.
 
-Upload shared series artwork with Part 1, then reference that same image path in
+Upload shared series artwork with Part 1, then reference that same filename in
 later Watch files without uploading it again. A folder without artwork leaves
 existing repository images untouched; the referenced image must already be in
 the repository or be included in another folder in the same sync.
+
+Artwork is stored alongside the series `_index.md`, never uploaded to `static`.
+For example, Dwell's Watch and index can use `image: "Dwell FINAL.png"`.
+The message templates resolve that filename against the series resources and
+pass its published URL (for example, `/messages/dwell/Dwell%20FINAL.png`) to
+Netlify Image CDN. Existing `/images/messages/...` references prefer a matching
+file in the series folder, falling back to the static URL when none exists.
+Explicit published paths such as `/messages/dwell/Dwell%20FINAL.png` also work.
+Existing static images are not moved or deleted by this change.
 
 When a manual run supplies `folder_id`, the workflow sets `EXPLICIT_FOLDER=true`
 and passes `--explicit-folder` to the Python script. This reads only that folder,
@@ -79,13 +88,23 @@ repository content untouched. The seven-day filter still applies unless
 `all_folders` is enabled. The Google Sheet integration supplies a folder ID and
 enables `all_folders`, so it also supports partial uploads of older folders.
 
+An image with a Watch uses the Watch's series. With only a Guide, it uses that
+Guide's existing series folder (or one created by a Watch in the same batch).
+For an image-only upload, the filename must identify exactly one existing series,
+based on its image references or artwork files. If it is unknown or shared by
+multiple series, include a Watch or Guide to identify the destination. A new
+series needs a Watch to create its folder and index before Guide-only artwork
+can be routed there. Unresolvable artwork aborts the sync before any writes.
+
 The Markdown files must be uploaded `.md` files with Hugo YAML front matter,
 as in the existing repository. Google Docs named with `.md` are rejected.
 Transcripts, text files, and other unrelated files are ignored.
 
 The Watch and Guide must have `title`, `date`, and `series`; their dates and
 series must match. The Watch must reference the image's exact filename as
-`image: /images/messages/chillguy.jpg` (or, for PNG, `image: /images/messages/chillguy.png`). Give the Guide an explicit slug, for
+`image: chillguy.jpg` (or `image: chillguy.png`). Legacy `/images/messages/...`
+references and published series image paths are also accepted when the filename
+matches the uploaded artwork. Give the Guide an explicit slug, for
 example `slug: chillguy-pt2`, and set the Watch's
 `guide_url: /discipleship-guide/chillguy-pt2/`. Other fields and Markdown bodies
 are copied byte for byte, including publication status (`draft`). Review Drive
@@ -111,10 +130,11 @@ renaming a file creates a new
 destination, and the old one must be removed separately. An existing page with
 a different filename is not automatically matched by title or slug.
 
-Repeated image names are useful for shared series artwork. They must have identical
-bytes across all weekly folders included in a run; conflicting files abort the
-batch. Use unique image filenames if artwork differs between weeks. Updating an
-existing image filename replaces that image everywhere it is referenced.
+Repeated image names are useful for shared series artwork. Within a series they
+must have identical bytes across all weekly folders included in a run; conflicting
+files abort the batch. Different series may use the same image filename with
+different contents. Use unique filenames if artwork differs between weeks of
+one series. Updating a series image replaces it everywhere that resource is used.
 
 ## Failure behavior and deployment
 

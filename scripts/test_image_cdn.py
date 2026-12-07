@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,9 +35,17 @@ class ImageCDNTests(unittest.TestCase):
             override = site / 'layouts/partials/church-center/events.html'
             override.parent.mkdir(parents=True, exist_ok=True)
             override.write_text('{{ return slice }}')
+            bundle = site / 'content/messages/2000-01-cdn-bundle'
+            bundle.mkdir(parents=True)
+            image_name = 'Series Art.PNG'
+            shutil.copy(next((ROOT / 'static').rglob('*.png')), bundle / image_name)
+            (bundle / '_index.md').write_text('---\ntitle: CDN Bundle\nseries: CDN Bundle\nslug: cdn-bundle\nlayout: series\ndate: 2099-01-01\nimage: Series Art.PNG\nvideo_url: https://www.youtube.com/watch?v=MnNX9ahiw18\n---\n')
+            for name, reference in [('relative', image_name), ('legacy', '/images/messages/' + image_name),
+                                    ('absolute', '/messages/cdn-bundle/Series%20Art.PNG')]:
+                (bundle / f'{name}.md').write_text(f'---\ntitle: {name}\nslug: {name}\ndate: 2000-01-01\nimage: "{reference}"\n---\n')
             for enabled in [False, True]:
                 env = dict(os.environ, HUGO_PARAMS_NETLIFYIMAGECDN=str(enabled).lower())
-                result = subprocess.run(['hugo', '--source', folder, '--minify'],
+                result = subprocess.run(['hugo', '--source', folder, '--minify', '--buildFuture'],
                                         env=env, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 home = (site / 'public/index.html').read_text()
@@ -49,7 +57,7 @@ class ImageCDNTests(unittest.TestCase):
                         self.assertTrue(src.startswith('/.netlify/images?'), src)
                         query = parse_qs(urlparse(src).query)
                         self.assertEqual(query['q'], ['80'])
-                        self.assertTrue((site / 'public' / query['url'][0].lstrip('/')).is_file(), query['url'][0])
+                        self.assertTrue((site / 'public' / unquote(query['url'][0]).lstrip('/')).is_file(), query['url'][0])
                         self.assertIn('srcset', image)
                         self.assertNotIn('ZgotmplZ', home)
                         for candidate in image['srcset'].split(', '):
@@ -60,6 +68,18 @@ class ImageCDNTests(unittest.TestCase):
                         self.assertNotIn('srcset', image)
                 page = (site / 'public/visit/index.html').read_text()
                 self.assertEqual('/.netlify/images?' in page, enabled)
+                for name in ['relative', 'legacy', 'absolute']:
+                    message = (site / f'public/messages/cdn-bundle/{name}/index.html').read_text()
+                    hero = next(i for i in Images(message).images if i.get('class') == 'message-hero-image')
+                    source = parse_qs(urlparse(hero['src']).query)['url'][0] if enabled else hero['src']
+                    self.assertEqual(unquote(source), '/messages/cdn-bundle/' + image_name)
+                    self.assertTrue((site / 'public' / unquote(source).lstrip('/')).is_file())
+                    self.assertIn('https://beachside.org/messages/cdn-bundle/Series%20Art.PNG', message)
+                archives = (site / 'public/messages').rglob('index.html')
+                card = next(i for file in archives for i in Images(file.read_text(encoding='utf-8')).images
+                            if i.get('alt') == 'CDN Bundle artwork')
+                source = parse_qs(urlparse(card['src']).query)['url'][0] if enabled else card['src']
+                self.assertEqual(unquote(source), '/messages/cdn-bundle/' + image_name)
 
 
 if __name__ == '__main__':

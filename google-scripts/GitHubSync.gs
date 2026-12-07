@@ -235,19 +235,19 @@ function bscCheckFolder_(id) {
     var name = file.getName();
     var kind = /^Watch - .+\.md$/.test(name) ? 'watch' :
       /^Guide - .+\.md$/.test(name) ? 'guide' :
-      /\.jpe?g$/i.test(name) ? 'image' : '';
+      /\.(jpe?g|png)$/i.test(name) ? 'image' : '';
     if (!kind) continue;
     if (file.getMimeType().indexOf('application/vnd.google-apps.') === 0) {
-      throw new Error('Upload real Markdown/JPEG files, not Google Docs.');
+      throw new Error('Upload real Markdown/JPEG/PNG files, not Google Docs.');
     }
     counts[kind]++;
   }
   if (counts.watch > 1 || counts.guide > 1 || counts.image > 1) {
     throw new Error('Select one weekly folder containing at most one ' +
-      'Watch .md, one Guide .md, and one JPG/JPEG.');
+      'Watch .md, one Guide .md, and one JPG/JPEG/PNG.');
   }
   if (counts.watch + counts.guide + counts.image === 0) {
-    throw new Error('The selected folder has no Watch .md, Guide .md, or JPG/JPEG files to sync.');
+    throw new Error('The selected folder has no Watch .md, Guide .md, or JPG/JPEG/PNG files to sync.');
   }
   return folder;
 }
