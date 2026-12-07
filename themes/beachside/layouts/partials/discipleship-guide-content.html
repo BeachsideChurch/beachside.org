@@ -36,7 +36,7 @@
     {{ if or .scripture .reflection }}{{ $devotions = $devotions | append . }}{{ end }}
   {{ end }}
   {{ with $devotions }}
-    <details class="dg-card dg-card--devo dg-disclosure"><summary><h2 class="dg-label">Daily Devotions</h2></summary>
+    <details class="dg-card dg-card--devo dg-disclosure" open><summary><h2 class="dg-label">Daily Devotions</h2></summary>
       <div class="dg-devo-tabs" role="tablist" aria-label="Daily devotions">
         {{ range $index, $devotion := . }}<button class="dg-devo-tab{{ if eq $index 0 }} active{{ end }}" data-day="{{ $index }}">{{ .day }}</button>{{ end }}
       </div>
@@ -51,15 +51,15 @@
     </details>
   {{ end }}
   {{ with .Params.spiritual_practice }}
-    <details class="dg-card dg-disclosure"><summary><h2 class="dg-label">Spiritual Practice</h2></summary><div class="dg-practice-inner dg-prose">{{ . | markdownify }}</div></details>
+    <details class="dg-card dg-disclosure" open><summary><h2 class="dg-label">Spiritual Practice</h2></summary><div class="dg-practice-inner dg-prose">{{ . | markdownify }}</div></details>
   {{ end }}
   {{ with .Params.prayer_prompts }}
-    <details class="dg-card dg-disclosure"><summary><h2 class="dg-label">Prayer Prompts</h2></summary><ul class="dg-prayer-list">
+    <details class="dg-card dg-disclosure" open><summary><h2 class="dg-label">Prayer Prompts</h2></summary><ul class="dg-prayer-list">
       {{ range . }}<li><div class="dg-prayer-dot"></div><span>{{ .prompt | markdownify }}</span></li>{{ end }}
     </ul></details>
   {{ end }}
   {{ with .Params.next_steps }}
-    <details class="dg-card--teal dg-disclosure"><summary><h2 class="dg-label">Next Steps</h2></summary><ul class="dg-steps-list">
+    <details class="dg-card--teal dg-disclosure" open><summary><h2 class="dg-label">Next Steps</h2></summary><ul class="dg-steps-list">
       {{ range . }}<li><div class="dg-step-chip">→</div><span>{{ .step | markdownify }}</span></li>{{ end }}
     </ul></details>
   {{ end }}
