@@ -31,9 +31,8 @@ deletes repository files or changes Drive.
    permission to write repository contents. Branch protection must permit this
    bot's commits; if the default branch requires pull requests, adapt this workflow
    to a review branch before enabling it. It does not bypass branch protection.
-6. For hourly syncing, add an Actions variable `DRIVE_SYNC_ENABLED` with value
-   `true`. Otherwise, only manual runs do work. The hourly schedule runs at minute
-   17 UTC and can be delayed by GitHub. Remove the variable to stop scheduled syncs.
+6. Syncs run only when dispatched, either from GitHub Actions or the Google Sheet
+   integration. There is no hourly schedule; `DRIVE_SYNC_ENABLED` is no longer used.
 
 ## Weekly folder format
 
@@ -47,10 +46,10 @@ Edits sync while the containing message folder is inside that window. **Edits
 to older folders will no longer sync automatically.** To import older messages
 or apply an older correction, manually run the Action with **all_folders**
 enabled, optionally specifying just that week's `folder_id`. For the script,
-the equivalent override is `--all-folders`. Scheduled runs always use the
-seven-day window. No eligible message folders is a successful run with no changes.
+the equivalent override is `--all-folders`. No eligible message folders is a
+successful run with no changes.
 
-Scheduled syncs and manual runs without `folder_id` require each message folder
+Manual runs without `folder_id` require each message folder
 to contain exactly one Watch Markdown file and one Guide Markdown file. Artwork
 is optional and is synced when present:
 
@@ -122,7 +121,7 @@ existing image filename replaces that image everywhere it is referenced.
 All selected folders are downloaded and validated before any files are written.
 An incomplete weekly upload in normal mode, conflicting destination, missing front matter,
 incorrect link, or failed Drive request fails the whole run without a sync commit.
-Finish uploading both Markdown files and any new artwork before a scheduled sync,
+Finish uploading both Markdown files and any new artwork before a full sync,
 or specify `folder_id` for a partial sync. In normal mode, folders with neither a Watch nor a Guide are
 ignored; explicit-folder mode also accepts image-only folders. Unchanged files produce no commit. Concurrent
 sync runs are serialized; if someone pushes after checkout, Git rejects the push

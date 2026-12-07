@@ -15,8 +15,6 @@ on:
         description: Include folders older than seven days (backfills or corrections)
         type: boolean
         default: false
-  schedule:
-    - cron: '17 * * * *'
 
 concurrency:
   group: sync-drive-content
@@ -24,7 +22,6 @@ concurrency:
 
 jobs:
   sync:
-    if: github.event_name == 'workflow_dispatch' || vars.DRIVE_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -56,7 +53,7 @@ jobs:
           if [ "$EXPLICIT_FOLDER" = 'true' ]; then args+=(--explicit-folder); fi
           python scripts/sync_drive_content.py "${args[@]}"
       - name: Commit synced content
-        if: github.event_name == 'schedule' || !inputs.dry_run
+        if: ${{ !inputs.dry_run }}
         run: |
           git add -- content/messages content/discipleship-guide static/images/messages
           if git diff --cached --quiet; then
