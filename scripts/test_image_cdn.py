@@ -39,7 +39,7 @@ class ImageCDNTests(unittest.TestCase):
             bundle.mkdir(parents=True)
             image_name = 'Series Art.PNG'
             shutil.copy(next((ROOT / 'static').rglob('*.png')), bundle / image_name)
-            (bundle / '_index.md').write_text('---\ntitle: CDN Bundle\nseries: CDN Bundle\nslug: cdn-bundle\nlayout: series\ndate: 2099-01-01\nimage: Series Art.PNG\nvideo_url: https://www.youtube.com/watch?v=MnNX9ahiw18\n---\n')
+            (bundle / '_index.md').write_text('---\ntitle: CDN Bundle\nseries: CDN Bundle\nslug: cdn-bundle\nlayout: series\ndate: 2099-01-01\nimage: Series Art.PNG\nvideo_url: ""\n---\n')
             for name, reference in [('relative', image_name), ('legacy', '/images/messages/' + image_name),
                                     ('absolute', '/messages/cdn-bundle/Series%20Art.PNG')]:
                 (bundle / f'{name}.md').write_text(f'---\ntitle: {name}\nslug: {name}\ndate: 2000-01-01\nimage: "{reference}"\n---\n')
@@ -49,6 +49,9 @@ class ImageCDNTests(unittest.TestCase):
                                         env=env, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 home = (site / 'public/index.html').read_text()
+                self.assertIn('>CDN Bundle</h2>', home)
+                self.assertIn('>View series</a>', home)
+                self.assertNotIn('class="home-play"', home)
                 images = Images(home).images
                 self.assertGreater(len(images), 5)
                 for image in images:

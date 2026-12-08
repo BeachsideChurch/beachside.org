@@ -80,22 +80,23 @@
   </section>
 
   {{/* Include series landing pages (Part 1) as well as individual messages. */}}
-  {{ $messages := where (where site.Pages "Section" "messages") "Params.video_url" "ne" nil }}
-  {{ $messages = where $messages "Params.video_url" "ne" "" }}
+  {{ $messages := where site.RegularPages "Section" "messages" }}
+  {{ $series := where (where site.Pages "Section" "messages") "Params.layout" "series" }}
+  {{ $messages = $messages | union $series }}
   {{ range first 1 $messages.ByDate.Reverse }}
     {{ $messagePage := . }}
     <section class="home-message" aria-labelledby="message-title">
       <div class="home-container home-section-space home-split">
-        <a class="home-message-art" href="{{ .RelPermalink }}" aria-label="Watch {{ .Title }}">
+        <a class="home-message-art" href="{{ .RelPermalink }}" aria-label="{{ if .Params.video_url }}Watch{{ else }}View{{ end }} {{ .Title }}">
           {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "page" $messagePage "width" 960) | safeHTMLAttr }} alt="" loading="lazy" width="960" height="540">{{ end }}
-          <span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span>
+          {{ if .Params.video_url }}<span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span>{{ end }}
         </a>
         <div>
-          <p class="home-eyebrow">{{ if .Params.part_number }}Current series{{ else }}Latest message{{ end }}</p>
+          <p class="home-eyebrow">{{ if or .Params.part_number .IsSection }}Current series{{ else }}Latest message{{ end }}</p>
           <h2 class="home-section-title" id="message-title">{{ .Params.series | default .Title }}</h2>
           <p class="home-body-copy">{{ $home.messages.description }}</p>
           <div class="home-actions">
-            <a class="home-button" href="{{ .RelPermalink }}">Watch the latest</a>
+            <a class="home-button" href="{{ .RelPermalink }}">{{ if .Params.video_url }}Watch the latest{{ else if .Params.series }}View series{{ else }}View message{{ end }}</a>
             <a class="home-button home-button-outline" href="{{ "/messages/" | relURL }}">All messages</a>
           </div>
         </div>
