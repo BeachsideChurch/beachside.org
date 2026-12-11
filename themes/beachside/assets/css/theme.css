@@ -263,6 +263,13 @@
 .ministry-hero h1 { margin: 0; font-size: clamp(64px, 8.125vw, 112px); line-height: .95; letter-spacing: -.04em; }
 .ministry-tagline { max-width: 740px; margin: 20px 0 0; font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1.35; }
 .ministry-hero .home-actions { margin-top: 28px; }
+.for-actions h3 { margin: 0; font-size: 21px; line-height: 1.4; }
+.for-actions a { text-decoration: underline; text-underline-offset: 4px; }
+.for-actions a:hover { color: #1a7f76; }
+.for-actions p { margin: 8px 0 0; font-size: 16px; font-weight: 400; }
+.for-partner h2 { font-size: 32px; }
+.for-partner img { width: 100%; margin-bottom: 24px; border-radius: 12px; }
+#community-prayer { scroll-margin-top: 32px; }
 .ministry-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 72px; align-items: start; }
 .ministry-intro-copy h2 { margin: 0 0 22px; font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
 .ministry-body { font-size: 19px; color: #55504a; }

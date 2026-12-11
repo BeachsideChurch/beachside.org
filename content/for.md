@@ -1,14 +1,14 @@
 ---
 title: For the Emerald Coast
 description: We want to be known for what we are for. We are FOR the Emerald Coast.
-layout: landing
+layout: for
 hide_page_header: true
 header_overlay: true
 hero:
   image: /images/pages/for-hero.jpg
   position: center
-  height: 76vh
-  title: WE ARE FOR THE EMERALD COAST.
+  eyebrow: FOR the Emerald Coast
+  title: We want to be known for what we are FOR.
   description: For far too long the church has been known for what it’s against. We want to be known for what we are FOR.
 sections:
   - kind: text
@@ -30,8 +30,10 @@ sections:
         url: https://beachsidecc.churchcenter.com/registrations/events/3810535
         external: true
         link_label: Sign Up
-      - title: Pray
+      - title: Pray for our community
         description: Pray for Fresh Start, the families they serve, and our Emerald Coast community.
+        url: '#community-prayer'
+        link_label: Pray with Us
   - kind: split
     theme: light
     title: Fresh Start

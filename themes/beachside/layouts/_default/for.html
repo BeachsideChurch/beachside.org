@@ -1,0 +1,54 @@
+{{ define "main" }}
+{{/* The first text, cards, and split sections provide the intro, actions, and partner highlight. Remaining card sections retain the partner directory. */}}
+{{ $intro := first 1 (where .Params.sections "kind" "text") }}
+{{ $cardSections := where .Params.sections "kind" "cards" }}
+{{ $actions := first 1 $cardSections }}
+{{ $partner := first 1 (where .Params.sections "kind" "split") }}
+<article class="ministry-page for-page">
+  <header class="ministry-hero" style="--ministry-image: url('{{ partial "image-url.html" (dict "src" .Params.hero.image "width" 1920) }}'); --ministry-position: {{ .Params.hero.position | default "center" }}">
+    <div class="home-container">
+      {{ with .Params.hero.eyebrow }}<p class="home-eyebrow">{{ . }}</p>{{ end }}
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.hero.title }}<p class="ministry-tagline">{{ . }}</p>{{ end }}
+    </div>
+  </header>
+  <section class="home-container ministry-intro home-section-space" aria-label="Make a difference in our community">
+    <div class="ministry-intro-copy">
+      {{ range $intro }}
+        <h2>{{ .title }}</h2>
+        <div class="ministry-body">{{ .body | markdownify }}</div>
+      {{ end }}
+      {{ range $actions }}
+        <ul class="ministry-beliefs for-actions">
+          {{ range .cards }}
+            <li>
+              <div>
+                <h3><a href="{{ .url | relURL }}"{{ if .external }} target="_blank" rel="noopener"{{ end }}>{{ .title }} <span aria-hidden="true">↗</span></a></h3>
+                <p>{{ .description }}</p>
+              </div>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    </div>
+    {{ range $partner }}
+      {{ $partnerAlt := .image_alt | default .title }}
+      <aside class="ministry-schedule for-partner" aria-labelledby="for-partner-title">
+        <p class="home-kicker">Featured community partner</p>
+        <h2 id="for-partner-title">{{ .title }}</h2>
+        {{ with .image }}<img {{ partial "image-attrs.html" (dict "src" . "width" 960) | safeHTMLAttr }} alt="{{ $partnerAlt }}" loading="lazy">{{ end }}
+        <div>{{ .body | markdownify }}</div>
+        {{ range $actions }}{{ range .cards }}
+          {{ if eq .url "#community-prayer" }}
+            <div class="ministry-contact" id="community-prayer" tabindex="-1">
+              <h3>{{ .title }}</h3>
+              <p>{{ .description }}</p>
+            </div>
+          {{ end }}
+        {{ end }}{{ end }}
+      </aside>
+    {{ end }}
+  </section>
+  {{ range after 1 $cardSections }}{{ partial "content-section.html" (dict "section" . "page" $) }}{{ end }}
+</article>
+{{ end }}
