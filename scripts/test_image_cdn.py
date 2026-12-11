@@ -78,6 +78,17 @@ class ImageCDNTests(unittest.TestCase):
                         self.assertNotIn('srcset', image)
                 page = (site / 'public/visit/index.html').read_text()
                 self.assertEqual('/.netlify/images?' in page, enabled)
+                archive = (site / 'public/messages/index.html').read_text(encoding='utf-8')
+                artwork = [i for i in Images(archive).images if (i.get('alt') or '').endswith(' artwork')]
+                self.assertGreaterEqual(len(artwork), 3)
+                self.assertEqual(artwork[0]['alt'], 'CDN Bundle artwork')
+                self.assertEqual(artwork[0]['loading'], 'eager')
+                self.assertEqual(artwork[0]['fetchpriority'], 'high')
+                self.assertEqual(artwork[1]['loading'], 'eager')
+                self.assertEqual(artwork[1]['fetchpriority'], 'low')
+                for image in artwork[2:]:
+                    self.assertEqual(image['loading'], 'lazy')
+                    self.assertNotIn('fetchpriority', image)
                 for name in ['relative', 'legacy', 'absolute']:
                     message = (site / f'public/messages/cdn-bundle/{name}/index.html').read_text()
                     hero = next(i for i in Images(message).images if i.get('class') == 'message-hero-image')

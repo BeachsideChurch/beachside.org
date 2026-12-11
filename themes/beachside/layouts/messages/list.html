@@ -10,7 +10,7 @@
         <a class="message-art" href="{{ .RelPermalink }}">
           {{ $messageTitle := .Title }}
           {{ $messagePage := . }}
-          {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "page" $messagePage "width" 960 "sizes" "(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 45vw, 440px") | safeHTMLAttr }} alt="{{ $messageTitle }} artwork" {{ if lt $index 2 }}loading="eager" fetchpriority="high"{{ else }}loading="lazy"{{ end }}>{{ else }}<span class="message-placeholder">Beachside Church</span>{{ end }}
+          {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "page" $messagePage "width" 960 "sizes" "(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 45vw, 440px") | safeHTMLAttr }} alt="{{ $messageTitle }} artwork" {{ if eq $index 0 }}loading="eager" fetchpriority="high"{{ else if eq $index 1 }}loading="eager" fetchpriority="low"{{ else }}loading="lazy"{{ end }}>{{ else }}<span class="message-placeholder">Beachside Church</span>{{ end }}
         </a>
         <div class="message-summary">
           <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
