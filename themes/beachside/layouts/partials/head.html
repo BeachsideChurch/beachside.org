@@ -17,6 +17,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ "/images/brand/favicon-32.png" | relURL }}" type="image/png">
 <link rel="apple-touch-icon" href="{{ "/images/brand/icon-192.png" | relURL }}">
+{{/* Match the CSS banner URL so the browser can reuse this early request. */}}
+{{ with .Params.hero }}
+  {{ with .image }}
+    <link rel="preload" as="image" href="{{ partial "image-url.html" (dict "src" . "width" 1920) }}" fetchpriority="high">
+  {{ end }}
+{{ end }}
 {{ $style := resources.Get "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
 {{ $themeStyle := resources.Get "css/theme.css" | minify | fingerprint }}
