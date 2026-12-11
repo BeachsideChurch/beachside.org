@@ -3,12 +3,15 @@ title: Locations, Times, and Directions
 subtitle: Everything you need to know before you arrive
 description: Service times, locations, and directions for Beachside Church in Fort Walton Beach.
 layout: landing
+hide_page_header: true
+header_overlay: true
 aliases:
   - /southwalton/
 hero:
+  style: ministry
   image: /images/pages/times.jpg
-  height: 60vh
-  title: OUR GOAL IS TO MAKE SUNDAY THE BEST DAY OF THE WEEK.
+  eyebrow: Plan your Sunday
+  title: Our goal is to make Sunday the best day of the week.
 sections:
   - kind: text
     title: Welcome
