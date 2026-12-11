@@ -3,5 +3,10 @@
 {{- $url := $source -}}
 {{- if and site.Params.netlifyImageCDN (hasPrefix $source "/") (not (hasPrefix $source "//")) (findRE `(?i)\.(jpe?g|png|webp|avif)(\?|$)` $source) -}}
   {{- $url = printf "/.netlify/images?url=%s&w=%d&q=80" ($source | urlquery) (.width | default 1280) -}}
+  {{- with .page -}}
+    {{- if eq .Section "messages" -}}
+      {{- $url = printf "%s&fm=jpg" $url -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
 {{- return $url -}}

@@ -56,16 +56,23 @@ class ImageCDNTests(unittest.TestCase):
                 self.assertGreater(len(images), 5)
                 for image in images:
                     src = image['src']
+                    if image.get('class') == 'brand-logo':
+                        self.assertEqual(src, '/images/brand/logo-light.png')
+                        self.assertNotIn('srcset', image)
+                        continue
                     if enabled:
                         self.assertTrue(src.startswith('/.netlify/images?'), src)
                         query = parse_qs(urlparse(src).query)
                         self.assertEqual(query['q'], ['80'])
+                        is_message = unquote(query['url'][0]).startswith(('/messages/', '/images/messages/'))
+                        self.assertEqual(query.get('fm'), ['jpg'] if is_message else None)
                         self.assertTrue((site / 'public' / unquote(query['url'][0]).lstrip('/')).is_file(), query['url'][0])
                         self.assertIn('srcset', image)
                         self.assertNotIn('ZgotmplZ', home)
                         for candidate in image['srcset'].split(', '):
                             url, width = candidate.rsplit(' ', 1)
                             self.assertEqual(parse_qs(urlparse(url).query)['w'], [width[:-1]])
+                            self.assertEqual(parse_qs(urlparse(url).query).get('fm'), query.get('fm'))
                     else:
                         self.assertNotIn('/.netlify/images', src)
                         self.assertNotIn('srcset', image)
@@ -74,6 +81,8 @@ class ImageCDNTests(unittest.TestCase):
                 for name in ['relative', 'legacy', 'absolute']:
                     message = (site / f'public/messages/cdn-bundle/{name}/index.html').read_text()
                     hero = next(i for i in Images(message).images if i.get('class') == 'message-hero-image')
+                    if enabled:
+                        self.assertEqual(parse_qs(urlparse(hero['src']).query)['fm'], ['jpg'])
                     source = parse_qs(urlparse(hero['src']).query)['url'][0] if enabled else hero['src']
                     self.assertEqual(unquote(source), '/messages/cdn-bundle/' + image_name)
                     self.assertTrue((site / 'public' / unquote(source).lstrip('/')).is_file())
@@ -82,6 +91,8 @@ class ImageCDNTests(unittest.TestCase):
                 card = next(i for file in archives for i in Images(file.read_text(encoding='utf-8')).images
                             if i.get('alt') == 'CDN Bundle artwork')
                 source = parse_qs(urlparse(card['src']).query)['url'][0] if enabled else card['src']
+                if enabled:
+                    self.assertEqual(parse_qs(urlparse(card['src']).query)['fm'], ['jpg'])
                 self.assertEqual(unquote(source), '/messages/cdn-bundle/' + image_name)
 
 
