@@ -10,7 +10,7 @@
       <p class="home-intro-description">{{ $home.hero.description }}</p>
       <div class="home-actions">
         <a class="home-button" href="{{ $home.hero.button.url | relURL }}">{{ $home.hero.button.label }}</a>
-        <a class="home-button home-button-outline" href="{{ $home.hero.secondary.url | relURL }}">{{ $home.hero.secondary.label }}</a>
+        <a class="home-button home-button-outline" href="{{ $home.hero.secondary.url | relURL }}" target="_blank" rel="noopener">{{ $home.hero.secondary.label }}</a>
       </div>
       <p class="home-intro-details">{{ $home.hero.schedule }} <span aria-hidden="true">·</span> {{ $home.hero.address }}</p>
     </div>
@@ -22,7 +22,7 @@
       <p class="home-service-times">{{ range $i, $time := $home.sunday.times }}{{ if $i }}<span class="home-time-divider">&amp;</span>{{ end }}<span>{{ $time }}</span>{{ end }}<span class="home-time-period">am</span></p>
       <p class="home-address">{{ $home.sunday.address }}<br>{{ $home.sunday.landmark }}</p>
       <div class="home-actions">
-        <a class="home-button home-button-dark" href="{{ $home.hero.secondary.url | relURL }}">Get directions</a>
+        <a class="home-button home-button-dark" href="{{ $home.hero.secondary.url | relURL }}" target="_blank" rel="noopener">Get directions</a>
         <a class="home-button home-button-outline" href="{{ "/visit/" | relURL }}">What to expect</a>
       </div>
     </div>
