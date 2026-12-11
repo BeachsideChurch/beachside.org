@@ -10,7 +10,7 @@ description: >-
 date: 2026-12-06
 image: Dwell FINAL.jpg
 guide_url: /discipleship-guide/dwell-pt1
-video_url: ""
+video_url: https://www.youtube.com/live/tShpRyGHBxI
 audio_url: ""
 draft: false
 ---

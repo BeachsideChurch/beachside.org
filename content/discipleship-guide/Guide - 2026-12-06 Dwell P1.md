@@ -10,7 +10,7 @@ description: >-
   This message explores how God’s long-standing desire to dwell among His people culminates in Jesus
   taking on human flesh to move into our neighborhood.
 draft: false
-video_url: ""
+video_url: https://www.youtube.com/live/tShpRyGHBxI
 message_recap: |-
   Throughout history, humanity has often felt the weight of trying to clean up, perform, or cross an
   unbridgeable divide to get close to God. From the intricate boundaries of the ancient tabernacle to
