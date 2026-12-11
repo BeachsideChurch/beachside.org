@@ -262,6 +262,7 @@
 .ministry-hero .home-eyebrow { color: var(--aqua); font-family: Figtree, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .16em; margin-bottom: 18px; }
 .ministry-hero h1 { margin: 0; font-size: clamp(64px, 8.125vw, 112px); line-height: .95; letter-spacing: -.04em; }
 .ministry-tagline { max-width: 740px; margin: 20px 0 0; font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1.35; }
+.ministry-hero .home-actions { margin-top: 28px; }
 .ministry-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 72px; align-items: start; }
 .ministry-intro-copy h2 { margin: 0 0 22px; font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
 .ministry-body { font-size: 19px; color: #55504a; }

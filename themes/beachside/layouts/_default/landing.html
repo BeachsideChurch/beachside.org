@@ -14,6 +14,11 @@
         {{ with .eyebrow }}<p class="home-eyebrow">{{ . }}</p>{{ end }}
         <h1>{{ $.Title }}</h1>
         {{ with .title }}<p class="ministry-tagline">{{ . }}</p>{{ end }}
+        {{ with .button }}
+          <div class="home-actions">
+            <a class="home-button" href="{{ if hasPrefix .url "http" }}{{ .url }}{{ else }}{{ .url | relURL }}{{ end }}"{{ if .external }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a>
+          </div>
+        {{ end }}
       </div>
     </header>
     {{ else }}
