@@ -1,0 +1,27 @@
+{{ $current := .seriesPage }}
+{{ $series := where (where site.Pages "Section" "messages") "Params.layout" "series" }}
+{{ $others := where $series "RelPermalink" "ne" $current.RelPermalink }}
+{{ with first 3 $others.ByDate.Reverse }}
+  <section class="home-container home-section-space message-recommendations" aria-labelledby="other-series-title" data-pagefind-ignore="all">
+    <div class="home-family-heading">
+      <div>
+        <p class="home-eyebrow">Keep watching</p>
+        <h2 class="home-section-title" id="other-series-title">Other series</h2>
+      </div>
+      <div class="home-family-links"><a href="{{ "/messages/" | relURL }}">All messages <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="content-card-grid">
+      {{ range . }}
+        {{ $seriesPage := . }}
+        <a class="content-card" href="{{ .RelPermalink }}">
+          {{ with .Params.image }}<img {{ partial "image-attrs.html" (dict "src" . "page" $seriesPage "width" 960 "sizes" "(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 45vw, 440px") | safeHTMLAttr }} alt="" loading="lazy">{{ end }}
+          <span class="content-card-copy">
+            <strong>{{ .Title }}</strong>
+            {{ with .Description }}<span>{{ . | plainify | truncate 175 }}</span>{{ end }}
+            <em>Watch series <span aria-hidden="true">→</span></em>
+          </span>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

@@ -43,4 +43,5 @@
       <a class="home-button home-button-dark" href="{{ "/times-directions/" | relURL }}">Get directions</a>
     </aside>
   </div>
+  {{ partial "message-recommendations.html" (dict "seriesPage" $seriesPage) }}
 </article>
