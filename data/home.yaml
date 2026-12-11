@@ -18,7 +18,7 @@ hero:
         end: "12:00"
   secondary:
     label: Get Directions
-    url: /times-directions/
+    url: https://www.google.com/maps/dir/30.456107,-86.603656/Beachside+Church,+200+Racetrack+Rd+NW,+Fort+Walton+Beach,+FL+32547
   schedule: Sundays at 9:00am and 10:45am
   address: 200 Racetrack Road NW, Fort Walton Beach
 
@@ -31,6 +31,8 @@ navigation:
     url: /messages/
   - label: Give
     url: /engage/give/
+  - label: Serve
+    url: /engage/serve/
 
 sunday:
   heading: Join us Sunday
@@ -45,10 +47,10 @@ welcome:
   cards:
     - title: Come as you are
       description: No matter where you are, you can belong here before you believe.
-      image: /images/home/join-sunday.jpg
+      image: /images/home/serve.jpg
     - title: Next Gen Focused
       description: Safe, secure check-in and a morning your kids will ask to come back to!
-      image: /images/pages/waumba-hero.jpeg
+      image: /images/pages/upstreet-hero.jpg
     - title: Practical Messages
       description: Inspiring music, a message you can actually use this week, and some of the best people you’ll meet on the Emerald Coast.
       image: /images/home/adult-sunday.jpg
