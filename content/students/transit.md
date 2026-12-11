@@ -48,7 +48,7 @@ ministry:
       get connected.
     contact: /contact/
   feature:
-    title: The road is better together.
+    title:  This month in Transit
     image: /images/pages/transit-current.png
     idea: Belong
     idea_description: A community that helps students develop a faith of their own.

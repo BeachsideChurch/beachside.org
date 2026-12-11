@@ -105,6 +105,7 @@
 .home-family-card:hover img { filter: brightness(1.08); }
 .home-family-age { margin: 18px 0 10px; color: #6b675e; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .home-family-card h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.home-family-card img + h3 { margin-top: 18px; }
 .home-family-card h3 span { color: #1a7f76; font-size: 19px; }
 .home-message { background: var(--ink); color: var(--paper); }
 .home-message .home-split { grid-template-columns: 1.15fr 1fr; padding-block: 90px; }

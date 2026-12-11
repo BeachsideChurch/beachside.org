@@ -1,11 +1,11 @@
 ---
 title: InsideOut
-description: A place where high school students belong at Beachside Church.
+description: The best night of the week.
 layout: ministry
 hero:
   image: /images/pages/insideout-hero.jpeg
   position: center 35%
-  title: A place where high school students belong.
+  title: The best night of the week.
 sections:
 - kind: cards
   theme: light
@@ -33,8 +33,6 @@ ministry:
   - Real friendships and small-group conversations.
   - Adult leaders who care about you.
   body: |
-    **InsideOut meets at 4:00pm on Sundays at Beachside Church.**
-
     The pivotal season of high school goes by fast. InsideOut helps students make the most of it. Students
     meet with friends for live music, practical teaching, and small-group conversation guided by adult leaders
     who care about them.
@@ -48,7 +46,7 @@ ministry:
       get connected.
     contact: /contact/
   feature:
-    title: Make the most of this season.
+    title: This month in InsideOut
     image: /images/pages/insideout-current.jpg
     idea: Connect
     idea_description: Positive influences, good friends, and a place to belong.
