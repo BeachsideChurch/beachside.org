@@ -79,6 +79,23 @@
     </div>
   </section>
 
+  <section class="home-container home-section-space" aria-labelledby="adults-title">
+    <div class="home-family-heading">
+      <div>
+        <p class="home-eyebrow">{{ $home.adults.eyebrow }}</p>
+        <h2 class="home-section-title" id="adults-title">{{ $home.adults.heading }}</h2>
+      </div>
+    </div>
+    <div class="home-family-grid">
+      {{ range $home.adults.cards }}
+        <a class="home-family-card" href="{{ .url | relURL }}">
+          <img {{ partial "image-attrs.html" (dict "src" .image "width" 960 "sizes" "(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 45vw, 440px") | safeHTMLAttr }} alt="" loading="lazy" width="540" height="480">
+          <h3>{{ .title }} <span aria-hidden="true">↗</span></h3>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
   {{/* Include series landing pages (Part 1) as well as individual messages. */}}
   {{ $messages := where site.RegularPages "Section" "messages" }}
   {{ $series := where (where site.Pages "Section" "messages") "Params.layout" "series" }}

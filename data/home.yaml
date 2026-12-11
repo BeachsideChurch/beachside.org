@@ -46,11 +46,11 @@ welcome:
     - title: Come as you are
       description: No matter where you are, you can belong here before you believe.
       image: /images/home/join-sunday.jpg
-    - title: Kids are covered
-      description: Safe, secure check-in and a morning your kids will ask to come back to.
+    - title: Next Gen Focused
+      description: Safe, secure check-in and a morning your kids will ask to come back to!
       image: /images/pages/waumba-hero.jpeg
-    - title: About an hour
-      description: Music, a message you can actually use this week, and you're out.
+    - title: Practical Messages
+      description: Inspiring music, a message you can actually use this week, and some of the best people you’ll meet on the Emerald Coast.
       image: /images/home/adult-sunday.jpg
 
 community:
@@ -61,18 +61,18 @@ community:
     Sunday with guests in mind, so you'll know where to go, what to expect, and who to ask.
   # Replace these welcome cards with approved testimonials when available.
   cards:
-    - title: A place to belong.
-      description: Real friends make a difference. Find a group and experience why life is better connected.
+    - title:
+      description: “I had never been to church as an adult or a dad. Having the environments for the kids where they could learn about God in a way that I didn’t know was comforting.” -Tyler
       label: Find your people
       url: /adults/groups/
-    - title: Room for your questions.
-      description: Exploring faith? Starting Point is a conversation about faith where your questions are welcome.
+    - title:
+      description: “Beachside helped me understand that God loved me for me and that I was enough. That us life changing - it made a difference for me.” -Belinda
       label: Explore Starting Point
       url: /adults/starting-point/
 
 families:
   eyebrow: Family ministry
-  heading: Something great for every age.
+  heading: Something great for your family.
   cards:
     - title: Waumba Land
       age: Birth–Preschool
@@ -90,6 +90,23 @@ families:
       age: High school
       image: /images/pages/insideout-hero.jpeg
       url: /students/insideout/
+
+adults:
+  eyebrow: Adult groups
+  heading: Connect with others
+  cards:
+    - title: Young Adults
+      image: /images/pages/young-adults-groups.jpeg
+      url: https://beachsidecc.churchcenter.com/people/forms/391394
+    - title: Married
+      image: /images/pages/married-groups.jpeg
+      url: https://beachsidecc.churchcenter.com/people/forms/391394
+    - title: Men’s
+      image: /images/pages/mens-groups.jpeg
+      url: https://beachsidecc.churchcenter.com/people/forms/391394
+    - title: Women’s
+      image: /images/pages/womens-groups.jpeg
+      url: https://beachsidecc.churchcenter.com/people/forms/391394
 
 messages:
   description: Missed Sunday, or want to catch up before you visit? Every message is online, free, no signup.

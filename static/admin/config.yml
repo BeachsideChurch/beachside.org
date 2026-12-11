@@ -432,6 +432,24 @@ collections:
                 collapsed: true
                 summary: '{{fields.title}}'
             collapsed: true
+          - label: Connect with others
+            name: adults
+            widget: object
+            required: true
+            fields:
+              - {label: Eyebrow, name: eyebrow, widget: string, required: true}
+              - {label: Heading, name: heading, widget: string, required: true}
+              - label: Cards
+                name: cards
+                widget: list
+                required: true
+                fields:
+                  - {label: Title, name: title, widget: string, required: true}
+                  - {label: Image, name: image, widget: image, required: true}
+                  - {label: Url, name: url, widget: string, required: true}
+                collapsed: true
+                summary: '{{fields.title}}'
+            collapsed: true
           - label: Messages
             name: messages
             widget: object
