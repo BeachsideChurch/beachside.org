@@ -34,6 +34,7 @@ ministry:
   feature:
     title: This month is UpStreet, your child is learning...
     image: /images/pages/upstreet-current.jpg
+    idea_label: Big Idea of the Month
     idea: Trust
     idea_description: Knowing we can count on God, no matter what.
     resource_title: Partnering with parents

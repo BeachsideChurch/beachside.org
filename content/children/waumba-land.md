@@ -35,6 +35,7 @@ ministry:
   feature:
     title: This month is Waumba Land your child is learning...
     image: /images/pages/waumba-current.jpg
+    idea_label: Big Idea of the Month
     idea: Loved
     idea_description: Helping every child discover that God made them and loves them.
     resource_title: Partnering with parents

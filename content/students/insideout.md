@@ -48,6 +48,7 @@ ministry:
   feature:
     title: This month in InsideOut
     image: /images/pages/insideout-current.jpg
+    idea_label: Idea of the Month
     idea: Connect
     idea_description: Positive influences, good friends, and a place to belong.
     resource_title: Parent resources

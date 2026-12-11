@@ -50,6 +50,7 @@ ministry:
   feature:
     title:  This month in Transit
     image: /images/pages/transit-current.png
+    idea_label: Idea of the Month
     idea: Belong
     idea_description: A community that helps students develop a faith of their own.
     resource_title: Parent resources

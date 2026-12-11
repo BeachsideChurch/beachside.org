@@ -766,6 +766,8 @@ collections:
                 fields:
                   - {label: Title, name: title, widget: string, required: true}
                   - {label: Image, name: image, widget: image, required: true}
+                  - {label: Idea heading, name: idea_label, widget: string, required: false,
+                    hint: 'Heading above the idea. Defaults to Big Idea of the Month.'}
                   - {label: Idea, name: idea, widget: string, required: true}
                   - {label: Idea description, name: idea_description, widget: text, required: false}
                   - {label: Resource title, name: resource_title, widget: string, required: true}
