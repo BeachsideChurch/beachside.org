@@ -8,6 +8,15 @@
   {{ end }}
 
   {{ with .Params.hero }}
+    {{ if eq .style "ministry" }}
+    <header class="ministry-hero" style="--ministry-image: url('{{ partial "image-url.html" (dict "src" .image "width" 1920) }}'); --ministry-position: {{ .position | default "center" }}">
+      <div class="home-container">
+        {{ with .eyebrow }}<p class="home-eyebrow">{{ . }}</p>{{ end }}
+        <h1>{{ $.Title }}</h1>
+        {{ with .title }}<p class="ministry-tagline">{{ . }}</p>{{ end }}
+      </div>
+    </header>
+    {{ else }}
     <section class="page-hero wrap{{ if .compact }} page-hero-compact{{ end }}" style="--page-hero: url('{{ partial "image-url.html" (dict "src" .image "width" 1920) }}'); --hero-position: {{ .position | default "center" }};{{ with .height }} --hero-height: {{ . }};{{ end }}">
       <div class="page-hero-shade"></div>
       <div class="page-hero-copy{{ if .center }} center{{ end }}">
@@ -17,6 +26,7 @@
         {{ with .button }}<a class="button button-primary" href="{{ if hasPrefix .url "http" }}{{ .url }}{{ else }}{{ .url | relURL }}{{ end }}"{{ if .external }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a>{{ end }}
       </div>
     </section>
+    {{ end }}
   {{ end }}
 
   {{ if or .Content .Params.youtube_live_url }}

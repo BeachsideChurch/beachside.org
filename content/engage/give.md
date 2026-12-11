@@ -3,6 +3,14 @@ title: Give
 subtitle: Together we can make an extraordinary difference.
 description: Support the mission of Beachside Church through online giving and other giving options.
 layout: landing
+hide_page_header: true
+header_overlay: true
+hero:
+  style: ministry
+  image: /images/home/redesign-hero.jpg
+  position: center
+  eyebrow: Generosity at Beachside
+  title: Together we can make an extraordinary difference.
 aliases:
   - /give/
 sections:
@@ -11,10 +19,26 @@ sections:
     body: |
       Your generosity helps create environments where people can take steps toward following Jesus with all of
       their heart.
-    button:
-      label: Give Online
-      url: https://beachsidecc.churchcenter.com/giving?open-in-church-center-modal=true
-      external: true
+  - kind: cards
+    title: Ways to Give
+    columns: 3
+    cards:
+      - title: Give Online
+        description: Give a one-time gift or set up recurring giving through Church Center.
+        url: https://beachsidecc.churchcenter.com/giving?open-in-church-center-modal=true
+        external: true
+        link_label: Give Online
+      - title: Give Cash/Check
+        description: |
+          Give during a service, set up an online payment through your bank, or mail your check to:
+
+          Beachside Church\
+          200 Racetrack Road NW\
+          Fort Walton Beach, FL 32547
+      - title: Give Stocks/Assets
+        description: Contact us for information about donating stocks, bonds, other assets, donor-advised funds, or retirement RMDs.
+        url: mailto:admin@beachside.org
+        link_label: Contact Us
   - kind: split
     theme: light
     title: Automate the Important
@@ -30,19 +54,4 @@ sections:
       label: Set Up Giving
       url: https://beachsidecc.churchcenter.com/giving?open-in-church-center-modal=true
       external: true
-  - kind: columns
-    title: Other Ways to Give
-    columns:
-      - title: Cash / Check
-        body: |
-          Give during a service, set up an online payment through your bank, or mail your check to:
-
-          Beachside Church  
-          200 Racetrack Road NW  
-          Fort Walton Beach, FL 32547
-      - title: Stocks / Assets
-        body: |
-          Email [admin@beachside.org](mailto:admin@beachside.org) for information about donating stocks, bonds, other assets, donor-advised funds, or retirement RMDs.
 ---
-
-<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/jtd5zZ1pc9c" title="Giving at Beachside Church" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
