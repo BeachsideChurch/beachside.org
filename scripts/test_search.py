@@ -34,8 +34,11 @@ class SearchBuildTests(unittest.TestCase):
             'content/visible.md': '---\ntitle: Visible Page\n---\nBodyonlyuniqueterm lives here.',
             'content/messages/example.md': '---\ntitle: Message Title\npart_number: 7\nseries: Finding Hope\ndate: 2026-10-18\ntranscript: /transcripts/messages/example.vtt\n---\nMessageuniqueterm',
             'static/transcripts/messages/example.vtt': 'WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nTranscriptuniqueterm spoken in the message.\n',
-            'content/messages/hope/_index.md': '---\ntitle: Hope Series\nlayout: series\nseries: Finding Hope\n---\n',
+            'content/messages/hope/_index.md': '---\ntitle: Hope Series\nslug: hope\nlayout: series\nseries: Finding Hope\n---\n',
             'content/messages/hope/inherited.md': '---\ntitle: Inherited Series\n---\nMessage body.',
+            'content/messages/hope/first.md': '---\ntitle: First Message\npart_number: 1\ndescription: Firstdescriptionuniqueterm belongs to the first message.\n---\n',
+            'content/messages/hope/second.md': '---\ntitle: Second Message\npart_number: 2\ndescription: Seconddescriptionuniqueterm belongs to the second message.\n---\n',
+            'content/messages/standalone/_index.md': '---\ntitle: Standalone Series\nlayout: series\nseries: Finding Hope\n---\nStandaloneuniqueterm',
             'content/discipleship-guide/example.md': '---\ntitle: Example Guide\nseries: Finding Hope\ndate: 2026-11-15\n---\nGuide body.',
             'content/students/example.md': '---\ntitle: Example Ministry\n---\nMinistry body.',
             'content/children/waumba-land.md': (ROOT / 'content/children/waumba-land.md').read_text(encoding='utf-8'),
@@ -86,23 +89,45 @@ class SearchBuildTests(unittest.TestCase):
         self.assertNotIn('00:00:01.000', text)
         self.assertNotIn('Download transcript', text)
 
+    def test_series_that_repeat_messages_are_excluded(self):
+        by_url = {fragment['url']: fragment for fragment in self.fragments}
+        self.assertNotIn('/messages/hope/', by_url)
+        self.assertIn('/messages/hope/inherited-series/', by_url)
+        self.assertIn('Standaloneuniqueterm', by_url['/messages/standalone/']['content'])
+        html = (self.output / 'messages/hope/index.html').read_text(encoding='utf-8')
+        self.assertIn('Inherited Series', html)
+        self.assertNotIn('data-pagefind-body', html)
+
     def test_result_type_and_series_metadata(self):
         by_url = {fragment['url']: fragment['meta'] for fragment in self.fragments}
         for url, expected in (
             ('/visible/', 'page'),
             ('/', 'home'),
             ('/messages/part-7/', 'message'),
-            ('/messages/hope/', 'series'),
+            ('/messages/standalone/', 'series'),
             ('/discipleship-guide/example/', 'guide'),
             ('/students/example/', 'ministry'),
         ):
             with self.subTest(url=url):
                 self.assertEqual(by_url[url]['type'], expected)
-        for url in ('/messages/part-7/', '/messages/hope/',
+        for url in ('/messages/part-7/', '/messages/standalone/',
                     '/messages/hope/inherited-series/', '/discipleship-guide/example/'):
             with self.subTest(url=url):
                 self.assertEqual(by_url[url]['series'], 'Finding Hope')
         self.assertNotIn('series', by_url['/visible/'])
+
+    def test_playlist_descriptions_only_index_on_their_own_message(self):
+        by_url = {fragment['url']: fragment for fragment in self.fragments}
+        for part, own, other in (
+            (1, 'Firstdescriptionuniqueterm', 'Seconddescriptionuniqueterm'),
+            (2, 'Seconddescriptionuniqueterm', 'Firstdescriptionuniqueterm'),
+        ):
+            with self.subTest(part=part):
+                url = f'/messages/hope/part-{part}/'
+                self.assertIn(own, by_url[url]['content'])
+                self.assertNotIn(other, by_url[url]['content'])
+                html = (self.output / url.strip('/') / 'index.html').read_text(encoding='utf-8')
+                self.assertIn(other, html)
 
     def test_related_ministries_stay_visible_but_are_not_indexed(self):
         by_url = {fragment['url']: fragment for fragment in self.fragments}
@@ -119,7 +144,7 @@ class SearchBuildTests(unittest.TestCase):
         by_url = {fragment['url']: fragment for fragment in self.fragments}
         for url, category in (
             ('/messages/part-7/', 'messages'),
-            ('/messages/hope/', 'messages'),
+            ('/messages/standalone/', 'messages'),
             ('/discipleship-guide/example/', 'guides'),
             ('/students/example/', 'ministries'),
             ('/visible/', 'other'),

@@ -6,7 +6,9 @@
   <body class="site-theme {{ if .IsHome }}home{{ else }}interior{{ end }}{{ if or .Params.header_overlay (eq .Layout "ministry") }} overlay-header{{ end }}{{ if hugo.Data.announcement.enabled }} has-announcement{{ end }}{{ with .Section }} section-{{ . | urlize }}{{ end }}">
     <a class="skip-link" href="#main-content">Skip to main content</a>
     {{ partial "header.html" . }}
-    <main id="main-content"{{ if and (ne .Kind "404") (ne .Section "search") (not .Params.noindex) }} data-pagefind-body{{ end }}>
+    {{/* Series with message pages repeat their first message; index the individual messages only. */}}
+    {{ $duplicateSeries := and (eq .Section "messages") (eq .Layout "series") (not .IsPage) (gt (len .RegularPages) 0) }}
+    <main id="main-content"{{ if and (ne .Kind "404") (ne .Section "search") (not .Params.noindex) (not $duplicateSeries) }} data-pagefind-body{{ end }}>
       {{ partial "search-metadata.html" . }}
       {{ block "main" . }}{{ end }}
     </main>

@@ -160,6 +160,9 @@ python scripts/build.py --gc --minify --cleanDestinationDir --serve
 Open the local URL printed by Pagefind. This serves a finished build; rebuild
 after editing content. The normal `scripts/hugo.py server` command still
 provides live editing, but does not generate or serve the Pagefind index.
+Restarting the Hugo server does not refresh search results. Use the command
+above when checking search changes, open the URL printed by Pagefind, and
+reload the search page after rebuilding to discard its previously loaded index.
 
 `pagefind.yml` restricts indexing to marked main content in the shared layout,
 so navigation and footers never match. The search page, 404, CMS, and pages with
